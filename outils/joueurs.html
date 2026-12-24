@@ -1,0 +1,121 @@
+<!--JOUEURS:debut (module commun « plusieurs joueurs », source : outils/joueurs.html, injecté par outils/joueurs-inject.py) -->
+<style>
+/* Joueurs : fenêtre « Seul ou à plusieurs ? » à l'ouverture, message « chacun son tour », badge en jeu, carte « À toi ! » */
+.pl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.pl-hb{display:flex;align-items:center;gap:6px;border-radius:28px;padding:4px 16px 4px 6px;background:#fff;box-shadow:0 4px 0 #2b23501f;font-size:clamp(15px,2.4dvh,19px);min-height:48px;white-space:nowrap}
+.pl-hb .pl-fs{display:flex;gap:3px;margin-left:6px}
+.pl-hb .pl-fs span{font-size:22px;line-height:1;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--pc);opacity:.75;transition:transform .2s}
+.pl-hb .pl-fs span.cur{opacity:1;transform:scale(1.18);box-shadow:0 0 0 3px #fff,0 0 0 5px #2b2350}
+.pl-e{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;background:var(--pc);flex:none}
+.pl-badge{display:none;cursor:pointer;align-items:center;gap:6px;border-radius:26px;padding:4px 14px 4px 4px;background:#fff;box-shadow:0 0 0 4px var(--pc),0 5px 0 #2b23501f;min-height:48px;white-space:nowrap;font-size:clamp(16px,2.6dvh,22px);flex:none;max-width:42vw;overflow:hidden}
+.pl-badge.on{display:flex}
+.pl-badge .pl-n{overflow:hidden;text-overflow:ellipsis}
+.pl-badge .pl-st{color:#ff9f1c}
+.pl-badge.bump{animation:plbump .6s}
+@keyframes plbump{40%{transform:scale(1.18)}}
+@media (max-width:620px){.pl-badge .pl-n{display:none}.pl-badge{padding-right:8px}}
+.pl-badge .pl-mini{font-size:20px;opacity:.8}
+.pl-back{align-self:flex-start;background:#f3f1fb;border-radius:24px;padding:8px 20px;font-size:clamp(18px,3dvh,24px);box-shadow:0 4px 0 #d9d4ef;margin-bottom:-6px}
+.pl-back:active{transform:translateY(3px);box-shadow:0 1px 0 #d9d4ef}
+.pl-turn{position:fixed;inset:0;z-index:4500;display:none;align-items:center;justify-content:center;background:#2b235077;touch-action:manipulation}
+.pl-turn.on{display:flex}
+.pl-card{background:#fff;border-radius:40px;padding:26px 44px 30px;text-align:center;box-shadow:0 0 0 10px var(--pc,#ffd23f),0 14px 0 #2b235033;animation:plin .55s cubic-bezier(.3,1.6,.5,1);max-width:94vw}
+.pl-turn .pl-big{width:clamp(110px,24dvh,190px);height:clamp(110px,24dvh,190px);border-radius:50%;background:var(--pc);display:grid;place-items:center;font-size:clamp(70px,16dvh,124px);line-height:1;margin:0 auto 12px;animation:plbob 1s ease-in-out infinite}
+.pl-turn p{font-size:clamp(32px,7dvh,60px);margin:0;line-height:1.1}
+@keyframes plin{from{transform:scale(.3);opacity:0}}
+@keyframes plbob{50%{transform:translateY(-8px) rotate(-6deg)}}
+/* fenêtre du début */
+.pl-pick{position:fixed;inset:0;z-index:4400;display:none;align-items:center;justify-content:center;touch-action:manipulation;padding:14px;
+  background:radial-gradient(circle at 88% 6%,#ffd23f 0 46px,transparent 47px),linear-gradient(180deg,#5ec8f2,#bdeeff 72%,#7ed957 72.2%)}
+.pl-pick.on{display:flex}
+.pl-pick .pl-card{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.4dvh,22px);padding:clamp(18px,3dvh,30px) clamp(18px,4vw,40px);width:min(860px,100%);max-height:100%;overflow:auto;box-shadow:0 12px 0 #2b235033}
+.pl-pick h2{margin:0;font-size:clamp(28px,5.5dvh,46px);line-height:1.1}
+.pl-solo{display:flex;align-items:center;gap:14px;background:#ffd23f;border-radius:34px;padding:clamp(10px,2dvh,16px) 34px;font-size:clamp(26px,5dvh,40px);box-shadow:0 7px 0 #e0a800}
+.pl-solo .pl-e{width:clamp(52px,9dvh,72px);height:clamp(52px,9dvh,72px);font-size:clamp(34px,6dvh,50px)}
+.pl-or{font-size:clamp(18px,3dvh,24px);color:#6b5fb0}
+.pl-nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.6vw,14px);width:100%}
+.pl-num{border-radius:26px;background:#f3f1fb;box-shadow:0 6px 0 #d9d4ef;padding:clamp(8px,1.6dvh,14px) 4px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pl-num b{font-size:clamp(34px,7dvh,58px);line-height:1}
+.pl-num small{font-size:clamp(14px,2.2dvh,18px)}
+.pl-num .pl-fs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:100px;font-size:clamp(16px,2.6dvh,22px);line-height:1.15}
+.pl-num.sel,.pl-solo.sel{outline:4px solid #2b2350;outline-offset:3px}
+.pl-num:active,.pl-solo:active{transform:translateY(4px)}
+.pl-all{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,20px)}
+.pl-all div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(16px,2.6dvh,22px)}
+.pl-all .pl-e{width:clamp(64px,12dvh,96px);height:clamp(64px,12dvh,96px);font-size:clamp(40px,8dvh,64px)}
+.pl-go{background:#2fbf71;color:#fff;font-size:clamp(26px,5dvh,38px);padding:clamp(10px,1.8dvh,16px) 46px;border-radius:40px;box-shadow:0 8px 0 #1f9455;animation:plpulse 1.8s ease-in-out infinite}
+.pl-go:active{transform:translateY(5px);box-shadow:0 3px 0 #1f9455}
+@keyframes plpulse{50%{transform:scale(1.05)}}
+.pl-msg{margin:0;font-size:clamp(20px,3.6dvh,30px);text-align:center;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){.pl-turn .pl-big,.pl-go{animation:none}}
+</style>
+<div class="pl-turn" id="plTurn"><div class="pl-card"><div class="pl-big"></div><p></p></div></div>
+<div class="pl-pick" id="plPick" role="dialog" aria-label="Combien de joueurs ?"><div class="pl-card" id="plCard"></div></div>
+<script>
+/* Plusieurs joueurs. À l'ouverture du jeu : « Tout seul » ou 2 à 6 joueurs (chacun reçoit un animal).
+   Tout seul = le jeu se comporte exactement comme avant. Choix gardé dans localStorage 'jeux-joueurs' (commun aux jeux). */
+const PL=(()=>{
+  const AV=[['🦁','#ffd23f'],['🐸','#9be07a'],['🐳','#7fd3f7'],['🦄','#e3b8ff'],['🐷','#ffb3d1'],['🦊','#ffb066']];
+  const q=s=>document.querySelector(s);
+  let D={n:1,t:0};try{const o=JSON.parse(localStorage.getItem('jeux-joueurs')||'{}');if(o.n>=1&&o.n<=6)D.n=o.n;if(o.t>=0)D.t=o.t}catch(e){}
+  const save=()=>{try{localStorage.setItem('jeux-joueurs',JSON.stringify(D))}catch(e){}};
+  const P=AV.map((a,i)=>({id:'j'+(i+1),n:'joueur '+(i+1),N:'Joueur '+(i+1),e:a[0],c:a[1]}));
+  const stars={};let homeEl=null;
+  const api={onChange:null,onTurn:null,onReady:null};
+  const active=()=>D.n>1?P.slice(0,D.n):[];
+  const multi=()=>D.n>1;
+  const cur=()=>{if(!multi())return null;if(D.t>=D.n||D.t<0)D.t=0;return P[D.t]};
+  const peek=()=>multi()?P[(D.t+1)%D.n]:null;
+  const face=p=>`<span class="pl-e" style="--pc:${p.c}">${p.e}</span>`;
+  function badges(){const p=cur();document.querySelectorAll('.pl-badge').forEach(b=>{b.classList.add('on');b.setAttribute('role','button');b.setAttribute('aria-label','Changer le nombre de joueurs');
+    if(!p){b.style.setProperty('--pc','#ffd23f');b.innerHTML=`${face({e:'🙂',c:'#fff'})}<span class="pl-mini">👥</span>`;return}
+    b.style.setProperty('--pc',p.c);
+    b.innerHTML=`${face(p)}<span class="pl-n">${p.N}</span>${stars[p.id]?`<span class="pl-st">⭐${stars[p.id]}</span>`:''}`})}
+  // en pleine partie : toucher le badge rouvre le choix du nombre de joueurs
+  document.addEventListener('click',e=>{if(e.target.closest('.pl-badge'))pick()});
+  const inGame=()=>!homeEl||!homeEl.offsetParent;
+  // le score global ⭐ et le bouton « J'ai fini » suivent le mode (aussi si on change en pleine partie)
+  function sync(){const sb=q('#scBox');if(sb&&inGame())sb.style.display=multi()?'none':'';const bf=q('#bFin');if(bf&&inGame())bf.classList.toggle('on',multi())}
+  // sur l'accueil du jeu : rappel du choix, touchable pour changer
+  function home(){if(!homeEl)return;const c=cur();
+    homeEl.innerHTML=multi()?`<button class="pl-hb" id="plHb" aria-label="Changer le nombre de joueurs">👥 ${D.n} joueurs <span class="pl-fs">${active().map(p=>`<span style="--pc:${p.c}" class="${c&&c.id===p.id?'cur':''}">${p.e}</span>`).join('')}</span></button>`
+      :`<button class="pl-hb" id="plHb" aria-label="Changer le nombre de joueurs">🙂 Tout seul · 👥</button>`;
+    badges()}
+  function reanim(c){c.style.animation='none';void c.offsetWidth;c.style.animation=''}
+  function mount(el){homeEl=el;el.classList.add('pl-row');el.onclick=e=>{if(e.target.closest('#plHb')){e.stopPropagation();pick()}};home();
+    let sk=false;try{sk=sessionStorage.getItem('jeux-langswitch')==='1';sessionStorage.removeItem('jeux-langswitch')}catch(e){} // changement de langue : pas de nouvelle question
+    if(!sk)pick()}
+  // 1) Tout seul ou combien de joueurs ?
+  function pick(){const c=q('#plCard');
+    c.innerHTML=`<button class="pl-back" id="plBack">◀ Retour</button><h2>Tu joues tout seul ?</h2>
+      <button class="pl-solo${D.n===1?' sel':''}" data-n="1">${face({e:'🙂',c:'#fff'})}Tout seul</button>
+      <div class="pl-or">ou à plusieurs : combien de joueurs ?</div>
+      <div class="pl-nums">${[2,3,4,5,6].map(n=>`<button class="pl-num${D.n===n?' sel':''}" data-n="${n}" aria-label="${n} joueurs"><b>${n}</b><small>joueurs</small><span class="pl-fs">${P.slice(0,n).map(p=>p.e).join('')}</span></button>`).join('')}</div>`;
+    c.onclick=e=>{if(e.target.closest('#plBack')){q('#plPick').classList.remove('on');return} // retour : on garde le choix d'avant
+      const b=e.target.closest('[data-n]');if(!b)return;choose(+b.dataset.n)};
+    reanim(c);q('#plPick').classList.add('on')}
+  function choose(n){D.n=n;D.t=0;for(const k in stars)delete stars[k];save();home();sync();if(api.onChange)api.onChange();
+    if(n===1){q('#plPick').classList.remove('on');return}
+    // 2) « Chaque joueur joue à son tour »
+    const c=q('#plCard');c.innerHTML=`<button class="pl-back" id="plBack">◀ Retour</button><h2>${n} joueurs !</h2><p class="pl-msg">Chaque joueur joue à son tour.<br>Quand tu as fini, c'est au joueur suivant !</p>
+      <div class="pl-all">${active().map(p=>`<div>${face(p)}${p.N}</div>`).join('')}</div><button class="pl-go" id="plGo">C'est parti ▶</button>`;
+    c.onclick=e=>{if(e.target.closest('#plBack')){pick();return} // retour : on s'est trompé, on rechoisit
+      if(!e.target.closest('#plGo'))return;q('#plPick').classList.remove('on');if(api.onReady)api.onReady();else if(inGame())announce(cur())};reanim(c)}
+  // « À toi, joueur 2 ! » : grande carte, se ferme toute seule ou au toucher
+  function announce(p,ms=2000){return new Promise(ok=>{if(!p)return ok();const t=q('#plTurn');t.style.setProperty('--pc',p.c);
+    t.querySelector('.pl-big').textContent=p.e;t.querySelector('p').textContent=`À toi, ${p.n} !`;
+    reanim(t.querySelector('.pl-card'));t.classList.add('on');
+    if(api.onTurn)api.onTurn(p);let done=false;const end=()=>{if(done)return;done=true;clearTimeout(tm);t.classList.remove('on');t.onclick=null;ok()};
+    const tm=setTimeout(end,ms);setTimeout(()=>{if(!done)t.onclick=end},400)})}
+  return Object.assign(api,{
+    mount,active,multi,cur,peek,announce,badges,home,pick,
+    start(){D.t=0;for(const k in stars)delete stars[k];save();badges();home()},
+    star(){const p=cur();if(!p)return;stars[p.id]=(stars[p.id]||0)+1;badges();document.querySelectorAll('.pl-badge').forEach(b=>{b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')})},
+    advance(){if(multi())D.t=(D.t+1)%D.n;save();badges();home();return cur()},
+    // bouton de fin : « 🐸 À toi, joueur 2 ! ▶ » à plusieurs, sinon « Encore ▶ »
+    nextBtn(b){if(!multi())return;const p=peek();b.textContent=`${p.e} À toi, ${p.n} ! ▶`},
+    bravo(){const p=cur();return p?`Bravo ${p.n} !`:'Bravo !'}
+  });
+})();
+</script>
+<!--JOUEURS:fin-->

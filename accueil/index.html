@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jeux des petits">
+<meta name="theme-color" content="#5ec8f2">
+<title>Les jeux des petits</title>
+<meta name="claude:search" content="Page d'accueil de jeux pour enfants de 3 à 8 ans : de grandes cartes colorées sous un ciel de dessin animé permettent de choisir un jeu, comme le Memory, Recolle l'objet, le coloriage ou les puzzles. Tout se comprend sans lire.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Page d'accueil commune : une grande carte par jeu. Pour ajouter un jeu, ajouter une ligne dans JEUX (plus bas). */
+:root{color-scheme:light dark;--sky1:light-dark(#5ec8f2,#1b2a5c);--sky2:light-dark(#bdeeff,#2e3f86);--ink:#2b2350;--sun:#ffd23f;--grass:light-dark(#7ed957,#3f8f3a)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font:600 17px/1.3 Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;
+background:radial-gradient(circle at 88% 6%,var(--sun) 0 46px,transparent 47px),radial-gradient(ellipse 120px 40px at 15% 12%,#ffffffcc 98%,transparent),radial-gradient(ellipse 90px 30px at 70% 22%,#ffffffaa 98%,transparent),linear-gradient(180deg,var(--sky1),var(--sky2) 72%,var(--grass) 72.2%) fixed;background-color:var(--grass)}
+main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,3dvh,30px);padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{margin:clamp(4px,2dvh,20px) 0 0;font-size:clamp(34px,min(8vw,8dvh),66px);line-height:1.05;color:#fff;text-shadow:0 4px 0 #2b235033,0 0 1px #2b2350;text-align:center}
+.grid{flex:1;width:min(1000px,100%);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.5vw,26px);align-content:center}
+.jeu{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-decoration:none;color:inherit;background:#fff;border-radius:32px;padding:clamp(14px,3dvh,26px) 16px;box-shadow:0 10px 0 var(--c);border:5px solid var(--c);transition:transform .15s;min-height:clamp(170px,32dvh,330px)}
+.jeu:active{transform:translateY(6px);box-shadow:0 4px 0 var(--c)}
+.jeu:focus-visible{outline:5px solid #fff;outline-offset:4px}
+.jeu svg{width:clamp(90px,min(22vw,20dvh),170px);height:auto;animation:bob 3s ease-in-out infinite}
+.jeu:nth-child(2n) svg{animation-delay:-1.5s}
+.jeu b{font-size:clamp(24px,4dvh,34px);text-align:center}
+.jeu .go{background:var(--c);color:#fff;border-radius:30px;padding:6px 26px;font-size:24px}
+@media (min-width:900px) and (min-aspect-ratio:5/4){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:520px){.jeu b{font-size:clamp(19px,3.4dvh,26px);text-align:center}.jeu .go{font-size:19px;padding:5px 18px}}
+@keyframes bob{50%{transform:translateY(-7px) rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.jeu svg{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Les jeux des petits</h1>
+  <nav class="grid" id="grid"></nav>
+</main>
+<script>
+const S='stroke="#2b2350" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+/* Liste des jeux : [titre, dossier, couleur, dessin SVG 100x100]. Ajouter un jeu = ajouter une ligne. */
+const JEUX=[
+  ['Memory','memory/index.html','#ff6b6b',`<g transform="rotate(-10 34 52)"><rect x="10" y="20" width="44" height="60" rx="9" fill="#fff" ${S}/><g fill="#ff922b"><circle cx="22" cy="34" r="5"/><circle cx="42" cy="34" r="5"/><circle cx="32" cy="50" r="5"/><circle cx="22" cy="66" r="5"/><circle cx="42" cy="66" r="5"/></g></g><g transform="rotate(10 66 52)"><rect x="46" y="20" width="44" height="60" rx="9" fill="#ff6b6b" ${S}/><circle cx="68" cy="50" r="10" fill="#fff"/></g>`],
+  ['Recolle l\'objet','objet-casse/index.html','#5ec8f2',`<path d="M32 14h36v10q-3 8 8 22q26 34 6 62H18q-20-28 6-62q11-14 8-22z" transform="translate(0 -12)" fill="#ffd23f" ${S}/><path d="M52 2l-8 22 12 12-10 20 8 22 -6 14" fill="none" stroke="#2b2350" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 70l14 6-6 14z" fill="#ffd23f" ${S}/>`],
+  ['Colorie !','coloriage/index.html','#9b5de5',`<path d="M10 84q2-40 34-46q30-4 34 22q2 22-26 26q-14 2-14 10t-14 6q-12-2-14-18z" fill="#fff" ${S}/><circle cx="34" cy="56" r="7" fill="#ff3b3b"/><circle cx="54" cy="52" r="7" fill="#ffd23f"/><circle cx="64" cy="68" r="7" fill="#2f6fdf"/><circle cx="26" cy="74" r="6" fill="#2fa84f"/><g transform="rotate(40 74 40)"><rect x="66" y="2" width="16" height="56" rx="3" fill="#9b5de5" ${S}/><path d="M66 58h16l-8 16z" fill="#ffe8b0" ${S}/></g>`],
+  ['Puzzle','puzzle/index.html','#2fbf71',`<path d="M14 14h28q-6-12 8-12t8 12h28v28q12-6 12 8t-12 8v28H58q6 12-8 12t-8-12H14V58q-12 6-12-8t12-8z" fill="#2fbf71" ${S}/><circle cx="38" cy="44" r="5" fill="#2b2350"/><circle cx="62" cy="44" r="5" fill="#2b2350"/><path d="M38 62q12 10 24 0" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/>`],
+];
+document.getElementById('grid').innerHTML=JEUX.map(([t,href,c,svg])=>`<a class="jeu" href="${href}" style="--c:${c}"><svg viewBox="0 0 100 100" aria-hidden="true">${svg}</svg><b>${t}</b><span class="go">Jouer ▶</span></a>`).join('');
+</script>
+</body>
+</html>
