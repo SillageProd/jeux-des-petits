@@ -1,12 +1,12 @@
 # Assemble le site complet (accueil + tous les jeux) pour l'iPad, hors ligne.
-# Usage : python3 outils/build-site.py   -> site/ + site-ipad.zip (ou docs/ dans le dépôt GitHub, publié par GitHub Pages)
+# Usage : python3 outils/build-site.py   -> site/ + site-ipad.zip (ou, dans le dépôt GitHub, la racine du dépôt, publiée par GitHub Pages)
 # Pour ajouter un jeu : ajouter son dossier dans JEUX ci-dessous ET une ligne dans JEUX de accueil/index.html.
 import base64, json, os, shutil, re, zipfile, time, sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import traduction_nl   # version néerlandaise (site/nl/...), textes dans outils/traduction_nl.py
 from PIL import Image, ImageDraw
 P=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
-GIT=os.path.isdir(P+'docs'); D=P+('docs/' if GIT else 'site/')
+GIT=os.path.basename(P[:-1])=='sources'; D=os.path.dirname(P[:-1])+'/' if GIT else P+'site/'   # dépôt GitHub : les sources sont dans sources/
 JEUX=['memory','objet-casse','coloriage','puzzle']
 VERSION=time.strftime('%Y%m%d-%H%M%S')   # change à chaque construction -> l'iPad se met à jour
 FONT=base64.b64encode(open(P+'memory/outils/fredoka.woff2','rb').read()).decode()
@@ -73,7 +73,8 @@ def icon(S):
     d.polygon([(x*u,y*u) for x,y in v],fill='#ffd23f',outline='#2b2350',width=int(5*u))
     d.line([(x*u,y*u) for x,y in [(120,40),(112,64),(126,80),(114,104),(124,124),(118,140)]],fill='#2b2350',width=int(4*u),joint='curve')
     return im
-shutil.rmtree(D,ignore_errors=True);os.makedirs(D)
+for x in (JEUX+['nl'] if GIT else ['']): shutil.rmtree(D+x,ignore_errors=True)   # dans le dépôt, ne vider que les dossiers construits
+os.makedirs(D,exist_ok=True)
 icon(180).save(D+'icon-180.png');icon(512).save(D+'icon-512.png')
 open(D+'index.html','w').write(page(P+'accueil/index.html','',False,'fr','nl/index.html',True))
 os.makedirs(D+'nl');open(D+'nl/index.html','w').write(page(P+'accueil/index.html','../',False,'nl','../index.html',True,'accueil'))

@@ -15,12 +15,11 @@ Sur iPad ou iPhone : ouvrir cette adresse dans Safari, toucher Partager, puis «
 
 ## Organisation
 
-- `accueil/`, `memory/`, `objet-casse/`, `coloriage/`, `puzzle/` : les sources, en français
-- `outils/` : la construction du site et la traduction néerlandaise
-- `docs/` : le site construit, publié par GitHub Pages (ne pas le modifier à la main)
+- `sources/` : les sources des jeux (en français), les outils de construction et la traduction néerlandaise
+- tout le reste (`index.html`, `memory/`, `nl/`...) : le site construit, publié par GitHub Pages depuis la racine (ne pas le modifier à la main)
 
 Après une modification des sources, reconstruire le site (Python 3 et Pillow) :
 
-    python3 outils/build-site.py
+    python3 sources/outils/build-site.py
 
 La police Fredoka est distribuée sous licence SIL Open Font License 1.1.
