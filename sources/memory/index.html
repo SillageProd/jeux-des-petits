@@ -263,8 +263,8 @@ $('#snd').addEventListener('click',togSnd);$('#snd2').addEventListener('click',t
 let G=null;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function pickValues(theme,n){
-  const take=(k,c)=>{const a=shuffle(POOL[k].slice()).slice(0,c).map(v=>({k,v,c:0}));
-    if(k==='chiffres'&&c>a.length)a.push(...shuffle(POOL[k].slice()).slice(0,c-a.length).map(v=>({k,v,c:1})));return a};
+  const take=(k,c)=>{const a=shuffle(POOL[k].slice()).slice(0,c).map(v=>({k,v}));
+    if(k==='chiffres'&&c>a.length)a.push(...shuffle(POOL[k].slice()).slice(0,c-a.length).map(v=>({k,v})));return a}; // plus de 11 paires : un chiffre peut revenir 4 fois, toutes ses cartes vont ensemble
   if(theme!=='melange')return take(theme,n);
   const per=Math.ceil(n/3);
   return shuffle([...take('animaux',per),...take('objets',per),...take('chiffres',per)]).slice(0,n);
@@ -276,7 +276,7 @@ function start(){
   ac();
   const pairs=LEVELS[S.level]/2;
   const vals=pickValues(S.theme,pairs);
-  G={cards:shuffle([...vals,...vals].map(o=>({...o,id:o.k+o.v+'-'+o.c,up:false,ok:false,by:-1}))),first:null,lock:false,p:firstPlayer(),
+  G={cards:shuffle([...vals,...vals].map(o=>({...o,id:o.k+o.v,up:false,ok:false,by:-1}))),first:null,lock:false,p:firstPlayer(),
      n:S.players.length,scores:S.players.map(()=>0),tries:0,found:0,total:pairs,
      back:THEMES.find(t=>t[0]===S.theme)[3]};
   $('#home').classList.remove('on');$('#game').classList.add('on');
@@ -292,7 +292,7 @@ function fitHome(){const h=$('#home');if(!h.classList.contains('on')||(document.
 addEventListener('resize',fitHome);addEventListener('orientationchange',()=>setTimeout(fitHome,300));document.fonts&&document.fonts.ready.then(fitHome);
 function face(c){
   if(c.k!=='chiffres')return `<span class="em">${c.v}</span>`;
-  const col=NUMC[(c.v+c.c*4)%NUMC.length];
+  const col=NUMC[c.v%NUMC.length];
   return `<span class="num" style="color:${col}">${c.v}</span><span class="dots" style="color:${col}">${dom(c.v)}</span>`;
 }
 function renderGrid(){
