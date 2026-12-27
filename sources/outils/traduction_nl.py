@@ -69,20 +69,25 @@ THEMES = [("'Maison'","'Thuis'"),("'Fruits'","'Fruit'"),("'Jouets'","'Speelgoed'
 
 # Module « plusieurs joueurs » (outils/joueurs.html), présent dans Colorie, Puzzle et Recolle
 JOUEURS = [
- ('aria-label="Combien de joueurs ?"','aria-label="Hoeveel spelers?"'),
- ("n:'joueur '+(i+1),N:'Joueur '+(i+1)","n:'speler '+(i+1),N:'Speler '+(i+1)"),
- ('Changer le nombre de joueurs','Aantal spelers veranderen'),
- ('👥 ${D.n} joueurs <','👥 ${D.n} spelers <'),
- ('🙂 Tout seul · 👥','🙂 Alleen · 👥'),
- ('◀ Retour','◀ Terug'),
- ('<h2>Tu joues tout seul ?</h2>','<h2>Speel je alleen?</h2>'),
- ("})}Tout seul</button>","})}Alleen</button>"),
- ('ou à plusieurs : combien de joueurs ?','of samen: met hoeveel spelers?'),
- ('aria-label="${n} joueurs"><b>${n}</b><small>joueurs</small>','aria-label="${n} spelers"><b>${n}</b><small>spelers</small>'),
- ('<h2>${n} joueurs !</h2>','<h2>${n} spelers!</h2>'),
- ("Chaque joueur joue à son tour.<br>Quand tu as fini, c'est au joueur suivant !","Iedereen speelt om de beurt.<br>Ben je klaar? Dan is de volgende speler aan de beurt!"),
- ("C'est parti ▶","Daar gaan we ▶"),
- ('À toi, ${p.n} !','Jouw beurt, ${p.n}!'),
+ ('aria-label="Les joueurs"','aria-label="De spelers"'),("'aria-label','Les joueurs'","'aria-label','De spelers'"),
+ ("n:nm||'joueur '+(i+1),N:nm||'Joueur '+(i+1)","n:nm||'speler '+(i+1),N:nm||'Speler '+(i+1)"),
+ ('<span class="eq-lab">Qui joue ?</span>','<span class="eq-lab">Wie speelt er?</span>'),
+ ("p.N:'Tout seul')","p.N:'Alleen')"),
+ ('<h2>Qui joue ?</h2><p>Combien de joueurs ?</p>','<h2>Wie speelt er?</h2><p>Met hoeveel spelers?</p>'),
+ ('<small>Tout seul</small>','<small>Alleen</small>'),
+ ('aria-label="${k} joueurs"><b>${k}</b><small>joueurs</small>','aria-label="${k} spelers"><b>${k}</b><small>spelers</small>'),
+ ('<h2>👥 Les joueurs</h2>','<h2>👥 De spelers</h2>'),
+ ("'Chaque joueur joue à son tour. ':''}Touche ton animal pour le changer, écris ton prénom.","'Iedereen speelt om de beurt. ':''}Tik op je dier om het te veranderen en schrijf je naam."),
+ ('aria-label="Choisir mon animal"','aria-label="Mijn dier kiezen"'),
+ ('placeholder="Joueur ${i+1}"','placeholder="Speler ${i+1}"'),
+ ('aria-label="Retirer"','aria-label="Weg doen"'),
+ ('＋ Ajouter un joueur','＋ Nog een speler'),
+ ("\"▶ C'est parti !\":'▶ On continue !'","\"▶ Daar gaan we!\":'▶ We spelen verder!'"),
+ ('aria-label="Choisis ton animal"','aria-label="Kies je dier"'),
+ ('<p>Choisis ton animal</p>','<p>Kies je dier</p>'),('<p>et ta couleur</p>','<p>en je kleur</p>'),
+ ('aria-label="Couleur ${k+1}"','aria-label="Kleur ${k+1}"'),
+ ("C'est moi ! ✔",'Dat ben ik! ✔'),
+ ('À toi, ${p.n} !','Jouw beurt, ${p.n}!'),('À toi, ${esc(p.n)} !</span></div>','Jouw beurt, ${esc(p.n)}!</span></div>'),
  ("`Bravo ${p.n} !`:'Bravo !'","`Goed zo, ${p.n}!`:'Goed zo!'"),
 ]
 SON = [("'🔊 Son : oui':'🔇 Son : non'","'🔊 Geluid: aan':'🔇 Geluid: uit'"),('aria-label="Son"','aria-label="Geluid"'),
@@ -121,7 +126,7 @@ PAGES = {
   ("${G.total} paires en ${G.tries} essais${rec&&best?'<br>🏆 Nouveau record !':best?'<br>Record : '+best+' essais':''}",
    "${G.total} paren in ${G.tries} beurten${rec&&best?'<br>🏆 Nieuw record!':best?'<br>Record: '+best+' beurten':''}"),
   ("'Égalité !':'Bravo '+esc(pname(winners[0]))+' !'","'Gelijkspel!':'Goed zo, '+esc(pname(winners[0]))+'!'"),
-  ('↻ Rejouer','↻ Opnieuw'),
+  ('↻ Rejouer','↻ Opnieuw'),('🃏 Autres cartes','🃏 Andere kaartjes'),
   ("'  ·  '+G.tries+' essais'","'  ·  '+G.tries+' beurten'"),
  ],
  'coloriage': [
@@ -167,8 +172,9 @@ def traduire(page, s):
         if a not in s: manque.append(a); return s
         return s.replace(a, b)
     for a, b in PAGES[page]: s = rep(a, b, s)
-    if page in AVEC_JOUEURS:
+    if page in AVEC_JOUEURS or page == 'accueil':   # module commun des joueurs (outils/joueurs.html)
         for a, b in JOUEURS: s = rep(a, b, s)
+    if page in AVEC_JOUEURS:
         for a, b in THEMES: s = rep(a, b, s)
     if page in AVEC_NOMS:
         for fr, (nl, pl) in NOMS.items():

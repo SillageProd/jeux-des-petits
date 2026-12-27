@@ -100,6 +100,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 </head>
 <body>
 <section class="scr on" id="home"><style>#home{position:relative}.hubback{position:absolute;z-index:50;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:50px;height:50px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;text-decoration:none;box-shadow:0 5px 0 #2b23501f}</style><a class="hubback" href="../index.html" aria-label="Tous les jeux">🎲</a><button class="langb langhome" aria-label="Langue / Taal">FR</button>
+  <div id="plBan"></div>
   <div class="logo">
     <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 30h40v12q-2 6 6 18q16 22 4 34H20q-12-12 4-34q8-12 6-18z" fill="#ff6b6b" stroke="#2b2350" stroke-width="5" stroke-linejoin="round"/><path d="M52 30l-6 20 10 10-8 18 6 16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <h1>Maak het weer heel!</h1>
@@ -122,121 +123,230 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 
 <div class="ov" id="ovQuit"><div class="card"><p>Wil je stoppen?</p><div class="row"><button class="yes" id="qYes" aria-label="Ja">✔</button><button class="no" id="qNo" aria-label="Nee">✖</button></div></div></div>
 
-<!--JOUEURS:debut (module commun « plusieurs joueurs », source : outils/joueurs.html, injecté par outils/joueurs-inject.py) -->
+<!--JOUEURS:debut (module commun « joueurs », source : outils/joueurs.html, injecté par outils/joueurs-inject.py dans l'accueil, Colorie, Puzzle et Recolle ; le Memory lit et écrit la même liste) -->
 <style>
-/* Joueurs : fenêtre « Seul ou à plusieurs ? » à l'ouverture, message « chacun son tour », badge en jeu, carte « À toi ! » */
+/* Joueurs, comme dans le Memory : une seule liste pour tous les jeux (prénom, animal, couleur, niveau par jeu).
+   On la choisit sur l'accueil après la langue ; 👥 / le badge permet d'ajouter ou retirer un joueur à tout moment. */
+:where(#eqOv,#eqLook,#plHome) button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
 .pl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
-.pl-hb{display:flex;align-items:center;gap:6px;border-radius:28px;padding:4px 16px 4px 6px;background:#fff;box-shadow:0 4px 0 #2b23501f;font-size:clamp(15px,2.4dvh,19px);min-height:48px;white-space:nowrap}
-.pl-hb .pl-fs{display:flex;gap:3px;margin-left:6px}
-.pl-hb .pl-fs span{font-size:22px;line-height:1;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--pc);opacity:.75;transition:transform .2s}
-.pl-hb .pl-fs span.cur{opacity:1;transform:scale(1.18);box-shadow:0 0 0 3px #fff,0 0 0 5px #2b2350}
+.eq-strip{display:flex;align-items:center;gap:6px;border-radius:30px;padding:5px 8px 5px 14px;background:#ffffffd9;box-shadow:0 4px 0 #2b23501f;font-size:clamp(15px,2.4dvh,19px);min-height:50px;max-width:100%;flex-wrap:wrap;justify-content:center}
+.eq-strip .eq-lab{white-space:nowrap}
+.eq-chip{display:flex;align-items:center;gap:5px;border-radius:24px;padding:3px 10px 3px 3px;background:var(--c);white-space:nowrap;max-width:150px}
+.eq-chip span{overflow:hidden;text-overflow:ellipsis}
+.eq-chip.cur{box-shadow:0 0 0 3px #2b2350}
+.eq-e{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:22px;line-height:1;flex:none}
+.eq-edit{width:42px;height:42px;border-radius:50%;background:#fff;font-size:21px;box-shadow:0 3px 0 #2b23501f;flex:none}
 .pl-e{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;background:var(--pc);flex:none}
-.pl-badge{display:none;cursor:pointer;align-items:center;gap:6px;border-radius:26px;padding:4px 14px 4px 4px;background:#fff;box-shadow:0 0 0 4px var(--pc),0 5px 0 #2b23501f;min-height:48px;white-space:nowrap;font-size:clamp(16px,2.6dvh,22px);flex:none;max-width:42vw;overflow:hidden}
+.pl-badge{display:none;cursor:pointer;align-items:center;gap:6px;border-radius:26px;padding:4px 12px 4px 4px;background:#fff;box-shadow:0 0 0 4px var(--pc),0 5px 0 #2b23501f;min-height:48px;white-space:nowrap;font-size:clamp(16px,2.6dvh,22px);flex:none;max-width:42vw;overflow:hidden}
 .pl-badge.on{display:flex}
 .pl-badge .pl-n{overflow:hidden;text-overflow:ellipsis}
 .pl-badge .pl-st{color:#ff9f1c}
+.pl-badge .pl-mini{font-size:20px;opacity:.85}
 .pl-badge.bump{animation:plbump .6s}
 @keyframes plbump{40%{transform:scale(1.18)}}
 @media (max-width:620px){.pl-badge .pl-n{display:none}.pl-badge{padding-right:8px}}
-.pl-badge .pl-mini{font-size:20px;opacity:.8}
-.pl-back{align-self:flex-start;background:#f3f1fb;border-radius:24px;padding:8px 20px;font-size:clamp(18px,3dvh,24px);box-shadow:0 4px 0 #d9d4ef;margin-bottom:-6px}
-.pl-back:active{transform:translateY(3px);box-shadow:0 1px 0 #d9d4ef}
 .pl-turn{position:fixed;inset:0;z-index:4500;display:none;align-items:center;justify-content:center;background:#2b235077;touch-action:manipulation}
 .pl-turn.on{display:flex}
-.pl-card{background:#fff;border-radius:40px;padding:26px 44px 30px;text-align:center;box-shadow:0 0 0 10px var(--pc,#ffd23f),0 14px 0 #2b235033;animation:plin .55s cubic-bezier(.3,1.6,.5,1);max-width:94vw}
+.pl-card{background:#fff;border-radius:40px;padding:26px 44px 30px;text-align:center;box-shadow:0 0 0 10px var(--pc,#ffd23f),0 14px 0 #2b235033;animation:plin .55s cubic-bezier(.3,1.6,.5,1);max-width:calc(100vw - 36px);box-sizing:border-box}
 .pl-turn .pl-big{width:clamp(110px,24dvh,190px);height:clamp(110px,24dvh,190px);border-radius:50%;background:var(--pc);display:grid;place-items:center;font-size:clamp(70px,16dvh,124px);line-height:1;margin:0 auto 12px;animation:plbob 1s ease-in-out infinite}
-.pl-turn p{font-size:clamp(32px,7dvh,60px);margin:0;line-height:1.1}
+.pl-turn p{font-size:clamp(32px,7dvh,60px);margin:0;line-height:1.1;overflow-wrap:anywhere}
 @keyframes plin{from{transform:scale(.3);opacity:0}}
 @keyframes plbob{50%{transform:translateY(-8px) rotate(-6deg)}}
-/* fenêtre du début */
-.pl-pick{position:fixed;inset:0;z-index:4400;display:none;align-items:center;justify-content:center;touch-action:manipulation;padding:14px;
-  background:radial-gradient(circle at 88% 6%,#ffd23f 0 46px,transparent 47px),linear-gradient(180deg,#5ec8f2,#bdeeff 72%,#7ed957 72.2%)}
-.pl-pick.on{display:flex}
-.pl-pick .pl-card{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2.4dvh,22px);padding:clamp(18px,3dvh,30px) clamp(18px,4vw,40px);width:min(860px,100%);max-height:100%;overflow:auto;box-shadow:0 12px 0 #2b235033}
-.pl-pick h2{margin:0;font-size:clamp(28px,5.5dvh,46px);line-height:1.1}
-.pl-solo{display:flex;align-items:center;gap:14px;background:#ffd23f;border-radius:34px;padding:clamp(10px,2dvh,16px) 34px;font-size:clamp(26px,5dvh,40px);box-shadow:0 7px 0 #e0a800}
-.pl-solo .pl-e{width:clamp(52px,9dvh,72px);height:clamp(52px,9dvh,72px);font-size:clamp(34px,6dvh,50px)}
-.pl-or{font-size:clamp(18px,3dvh,24px);color:#6b5fb0}
-.pl-nums{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.6vw,14px);width:100%}
-.pl-num{border-radius:26px;background:#f3f1fb;box-shadow:0 6px 0 #d9d4ef;padding:clamp(8px,1.6dvh,14px) 4px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.pl-num b{font-size:clamp(34px,7dvh,58px);line-height:1}
-.pl-num small{font-size:clamp(14px,2.2dvh,18px)}
-.pl-num .pl-fs{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:100px;font-size:clamp(16px,2.6dvh,22px);line-height:1.15}
-.pl-num.sel,.pl-solo.sel{outline:4px solid #2b2350;outline-offset:3px}
-.pl-num:active,.pl-solo:active{transform:translateY(4px)}
-.pl-all{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2vw,20px)}
-.pl-all div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(16px,2.6dvh,22px)}
-.pl-all .pl-e{width:clamp(64px,12dvh,96px);height:clamp(64px,12dvh,96px);font-size:clamp(40px,8dvh,64px)}
-.pl-go{background:#2fbf71;color:#fff;font-size:clamp(26px,5dvh,38px);padding:clamp(10px,1.8dvh,16px) 46px;border-radius:40px;box-shadow:0 8px 0 #1f9455;animation:plpulse 1.8s ease-in-out infinite}
-.pl-go:active{transform:translateY(5px);box-shadow:0 3px 0 #1f9455}
-@keyframes plpulse{50%{transform:scale(1.05)}}
-.pl-msg{margin:0;font-size:clamp(20px,3.6dvh,30px);text-align:center;text-wrap:balance}
-@media (prefers-reduced-motion:reduce){.pl-turn .pl-big,.pl-go{animation:none}}
+/* fenêtres (style du Memory) */
+.eq-ov{position:fixed;inset:0;background:#2b235088;display:none;align-items:center;justify-content:center;padding:14px;z-index:4400;touch-action:manipulation}
+.eq-ov.on{display:flex}
+.eq-ov.first{background:radial-gradient(circle at 88% 6%,#ffd23f 0 46px,transparent 47px),linear-gradient(180deg,#5ec8f2,#bdeeff 72%,#7ed957 72.2%)}
+#eqLook{z-index:4450}
+.eq-dlg{background:#fff;border-radius:32px;padding:clamp(14px,2.6dvh,22px);width:min(720px,100%);text-align:center;box-shadow:0 12px 0 #2b235044;animation:plin .4s cubic-bezier(.3,1.5,.6,1);max-height:100%;overflow:auto;color:#2b2350}
+.eq-dlg h2{margin:0 0 6px;font-size:clamp(28px,5.5dvh,44px);line-height:1.05}
+.eq-dlg>p{font-size:clamp(16px,2.6dvh,19px);color:#6b5fb0;margin:0 0 12px}
+.eq-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,1.6vw,14px)}
+.eq-num{border-radius:24px;background:#f3f1fb;box-shadow:0 6px 0 #d9d4ef;padding:clamp(8px,1.6dvh,14px) 4px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.eq-num b{font-size:clamp(32px,6.5dvh,54px);line-height:1}
+.eq-num small{font-size:clamp(14px,2.2dvh,18px)}
+.eq-num .eq-fs{font-size:clamp(15px,2.4dvh,20px);line-height:1.15;max-width:110px}
+.eq-num.solo{background:#ffd23f;box-shadow:0 6px 0 #e0a800}
+.eq-num.sel{outline:4px solid #2b2350;outline-offset:3px}
+.eq-num:active{transform:translateY(4px)}
+.eq-players{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;text-align:left}
+.eq-pin{display:flex;align-items:center;flex-wrap:wrap;gap:8px;border-radius:20px;padding:8px;background:var(--c)}
+.eq-av{position:relative;font-size:30px;width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;padding:0;box-shadow:0 3px 0 #2b235022}
+.eq-av em{position:absolute;right:-5px;bottom:-5px;font-style:normal;font-size:.5em;background:#fff;border-radius:50%;width:1.5em;height:1.5em;display:grid;place-items:center;box-shadow:0 1px 3px #2b235044}
+.eq-pin input{flex:1 1 90px;font:inherit;font-size:19px;border:0;border-radius:14px;padding:10px 12px;height:48px;background:#ffffffee;color:#2b2350;width:100%;-webkit-user-select:text;user-select:text}
+.eq-pin input:focus{outline:3px solid #2b2350}
+.eq-x{width:40px;height:40px;border-radius:50%;background:#ffffff88;font-size:22px;flex:none}
+.eq-lv{display:flex;gap:5px;width:100%;align-items:center}
+.eq-lv button{flex:1;height:40px;border-radius:13px;background:#ffffffaa;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.eq-lv button b{font-size:18px}.eq-lv button i{font-style:normal;font-size:9px;color:#ff9f1c}
+.eq-lv button.sel{background:#fff;box-shadow:0 0 0 3px #2b2350}
+.eq-lv small{font-size:13px;color:#2b2350aa}
+.eq-add{border-radius:20px;border:3px dashed #c9c2e8;background:#f6f4ff;min-height:64px;font-size:20px;color:#6b5fb0}
+.eq-btn{margin-top:14px;background:#ff6b6b;color:#fff;font-size:clamp(22px,4dvh,28px);padding:14px 30px;border-radius:30px;box-shadow:0 6px 0 #c94444;white-space:nowrap}
+.eq-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c94444}
+.eq-look h2{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(24px,5vw,36px)}
+.eq-look h2 .eq-e{width:1.9em;height:1.9em;font-size:1.2em;background:var(--c)}
+.eq-look p{margin:10px 0 6px;font-size:19px;color:#6b5fb0}
+.eq-pick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.eq-pick button{aspect-ratio:1;border-radius:50%;background:#f3f1fb;font-size:clamp(22px,5vw,32px);display:grid;place-items:center;padding:0;border:4px solid transparent}
+.eq-pick button.sel{background:var(--c);border-color:#2b2350;transform:scale(1.08)}
+.eq-pick.col{grid-template-columns:repeat(5,minmax(0,1fr));max-width:340px;margin:0 auto}
+.eq-pick.col button.sel{box-shadow:0 0 0 3px #fff inset}
+/* bandeau « À toi, Léa ! » : chacun choisit ses images et ses pièces à son tour */
+.eq-ban{display:inline-flex;align-items:center;gap:10px;border-radius:32px;padding:5px 22px 5px 5px;background:var(--c);font-size:clamp(20px,3.6dvh,30px);box-shadow:0 5px 0 #2b23502a;animation:plin .5s cubic-bezier(.3,1.6,.5,1)}
+.eq-ban .eq-e{width:clamp(38px,6dvh,50px);height:clamp(38px,6dvh,50px);font-size:clamp(24px,4dvh,32px)}
+/* petits écrans : l'accueil d'un jeu tient sur un seul écran, comme le Memory (et fit() réduit si besoin) */
+#plBan{width:100%;padding:0 74px 0 62px;display:flex;justify-content:center}
+#plBan:empty{display:none}
+.eq-ban{max-width:100%;min-width:0}
+.eq-ban .eq-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+@media (max-height:900px){#home:has(.eq-ban) .logo{display:none}}
+#home .stars{white-space:nowrap}
+#plHome{max-width:100%;min-width:0;flex:0 1 auto}
+#home .row:has(#plHome){max-width:100%}
+.eq-strip{flex-wrap:nowrap;overflow:hidden;min-width:0;max-width:100%}
+.eq-chip{min-width:0;flex:0 1 auto}
+.eq-edit{flex:none}
+.eq-strip:has(.eq-chip~.eq-chip~.eq-chip~.eq-chip~.eq-chip) .eq-chip>span:last-child{max-width:72px}
+@media (max-width:600px){
+ #home .stars{font-size:clamp(9px,2.5vw,14px);letter-spacing:0}
+ #home .opt span{font-size:clamp(11px,3.3vw,16px)}
+ #home .opt{padding:6px 2px}
+ #home .box{padding:10px 10px 12px}
+ #home .opts{gap:6px}
+ #home .row:has(#play){flex-wrap:nowrap;gap:10px}
+ #home .tab{padding:4px 9px;font-size:14px;gap:4px}#home .tab .pic{font-size:22px}
+ #home .go{padding:10px 26px;white-space:nowrap}
+ #home .tog{padding:8px 12px;font-size:15px;white-space:nowrap}
+ .eq-strip{padding-left:6px;gap:4px}
+ #home .opt .pic{font-size:clamp(26px,8vw,40px)}
+ .eq-strip:has(.eq-chip~.eq-chip~.eq-chip~.eq-chip) .eq-e{width:30px;height:30px;font-size:19px}
+ .eq-strip:has(.eq-chip~.eq-chip~.eq-chip~.eq-chip) .eq-chip>span:last-child{max-width:64px}
+ .eq-strip .eq-lab{display:none}
+ .eq-chip>span:last-child{max-width:88px}
+ .eq-strip:has(.eq-chip~.eq-chip~.eq-chip~.eq-chip) .eq-chip:not(.cur)>span:last-child{display:none}
+ .eq-strip:has(.eq-chip~.eq-chip~.eq-chip~.eq-chip) .eq-chip:not(.cur){padding-right:3px}
+ .eq-ban{font-size:clamp(15px,4.4vw,22px);gap:6px;padding-right:14px}
+}
+/* fin de partie : le bouton « À toi, … ! » et la bulle « Bravo » restent dans l'écran */
+.next{max-width:calc(100vw - 20px)}
+.bubble{max-width:calc(100vw - 20px)!important}
+@media (max-width:600px){.pl-card{padding:18px 20px 22px}}
+@media (max-width:480px){#game .top .pl-badge{flex:0 1 auto;min-width:0;max-width:24vw}#game .top .nm{min-width:0;flex:0 1 auto}#game .top .fin{flex:none}}
+@media (max-width:600px),(max-height:500px){.next{font-size:clamp(16px,5vw,24px)!important;padding:10px 18px!important;white-space:normal!important;text-align:center;line-height:1.15;width:max-content}
+ .bubble{font-size:clamp(16px,4.6vw,22px)!important;padding:8px 14px!important}}
+/* (ancien) niveaux de chacun */
+.eq-lvs{display:flex!important;flex-direction:column;gap:6px;overflow:auto}
+.eq-lvr{display:flex;align-items:center;gap:6px;border-radius:18px;padding:4px 6px;background:var(--c)}
+.eq-lvr .eq-n{width:clamp(60px,14vw,130px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:clamp(14px,2.2dvh,18px)}
+.eq-lvr .eq-lv{flex:1;width:auto}
+@media (max-width:600px){.eq-players{grid-template-columns:1fr}.eq-pick{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.pl-turn .pl-big{animation:none}}
 </style>
 <div class="pl-turn" id="plTurn"><div class="pl-card"><div class="pl-big"></div><p></p></div></div>
-<div class="pl-pick" id="plPick" role="dialog" aria-label="Hoeveel spelers?"><div class="pl-card" id="plCard"></div></div>
+<div class="eq-ov" id="eqOv" role="dialog" aria-label="De spelers"><div class="eq-dlg" id="eqD"></div></div>
+<div class="eq-ov" id="eqLook" role="dialog" aria-label="Kies je dier"><div class="eq-dlg eq-look" id="eqL"></div></div>
 <script>
-/* Plusieurs joueurs. À l'ouverture du jeu : « Tout seul » ou 2 à 6 joueurs (chacun reçoit un animal).
-   Tout seul = le jeu se comporte exactement comme avant. Choix gardé dans localStorage 'jeux-joueurs' (commun aux jeux). */
+/* Joueurs communs à tous les jeux (localStorage 'jeux-equipe' : {pl:[{id,nm,e,c,lv:{jeu:niveau}}],t:tour}).
+   1 joueur = le jeu se comporte comme avant ; à plusieurs, chacun son tour, et à son tour il choisit ses images et son nombre de pièces. */
 const PL=(()=>{
-  const AV=[['🦁','#ffd23f'],['🐸','#9be07a'],['🐳','#7fd3f7'],['🦄','#e3b8ff'],['🐷','#ffb3d1'],['🦊','#ffb066']];
-  const q=s=>document.querySelector(s);
-  let D={n:1,t:0};try{const o=JSON.parse(localStorage.getItem('jeux-joueurs')||'{}');if(o.n>=1&&o.n<=6)D.n=o.n;if(o.t>=0)D.t=o.t}catch(e){}
-  const save=()=>{try{localStorage.setItem('jeux-joueurs',JSON.stringify(D))}catch(e){}};
-  const P=AV.map((a,i)=>({id:'j'+(i+1),n:'speler '+(i+1),N:'Speler '+(i+1),e:a[0],c:a[1]}));
-  const stars={};let homeEl=null;
-  const api={onChange:null,onTurn:null,onReady:null};
-  const active=()=>D.n>1?P.slice(0,D.n):[];
-  const multi=()=>D.n>1;
-  const cur=()=>{if(!multi())return null;if(D.t>=D.n||D.t<0)D.t=0;return P[D.t]};
-  const peek=()=>multi()?P[(D.t+1)%D.n]:null;
+  const ICONS=['🦊','🐸','🐼','🐥','🦄','🐙','🐶','🐱','🐰','🦁','🐯','🐵','🐨','🐷','🦖','🐢'];
+  const COLS=['#ffb38a','#a6e3a1','#9fd3ff','#ffe066','#d0bfff','#ffa8c5','#8ce0d4','#ffc078','#b2f2bb','#e599f7'];
+  const K='jeux-equipe',q=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  const nid=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+  let D=get(K);
+  if(!D||!Array.isArray(D.pl)||!D.pl.length){D={pl:[],t:0};const m=get('memo-kids'); // première fois : on reprend les joueurs du Memory
+    if(m&&Array.isArray(m.players)&&m.players.length)m.players.slice(0,6).forEach((n,i)=>{const l=(m.looks||[])[i]||{};D.pl.push({nm:n,e:l.e??i,c:l.c??i})});
+    else D.pl.push({nm:'',e:0,c:0})}
+  D.pl=D.pl.slice(0,6).map((d,i)=>({id:d.id||nid(),nm:String(d.nm||'').slice(0,12),e:d.e>=0&&d.e<ICONS.length?d.e:i%ICONS.length,c:d.c>=0&&d.c<COLS.length?d.c:i%COLS.length,lv:d.lv&&typeof d.lv==='object'?d.lv:{},th:d.th&&typeof d.th==='object'?d.th:{}}));
+  if(!(D.t>=0&&D.t<D.pl.length))D.t=0;
+  const save=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};save();
+  const GAME=location.pathname.split('/').slice(-2,-1)[0]||'jeu'; // niveau gardé par jeu (puzzle, objet-casse)
+  const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
+  const P=i=>{const d=D.pl[i],nm=cap(d.nm.trim());return{id:d.id,i,n:nm||'speler '+(i+1),N:nm||'Speler '+(i+1),e:ICONS[d.e],c:COLS[d.c],lv:d.lv[GAME]}};
+  const all=()=>D.pl.map((_,i)=>P(i));
+  const multi=()=>D.pl.length>1;
+  const cur=()=>{if(!multi())return null;if(!(D.t>=0&&D.t<D.pl.length))D.t=0;return P(D.t)};
+  const peek=()=>multi()?P((D.t+1)%D.pl.length):null;
+  const stars={};let homeEl=null,chg=false,LK=-1,first=false;
+  const api={onChange:null,onTurn:null,levels:null};
+  const inGame=()=>{const g=q('#game');return !!(g&&g.classList.contains('on'))};
   const face=p=>`<span class="pl-e" style="--pc:${p.c}">${p.e}</span>`;
-  function badges(){const p=cur();document.querySelectorAll('.pl-badge').forEach(b=>{b.classList.add('on');b.setAttribute('role','button');b.setAttribute('aria-label','Aantal spelers veranderen');
-    if(!p){b.style.setProperty('--pc','#ffd23f');b.innerHTML=`${face({e:'🙂',c:'#fff'})}<span class="pl-mini">👥</span>`;return}
-    b.style.setProperty('--pc',p.c);
-    b.innerHTML=`${face(p)}<span class="pl-n">${p.N}</span>${stars[p.id]?`<span class="pl-st">⭐${stars[p.id]}</span>`:''}`})}
-  // en pleine partie : toucher le badge rouvre le choix du nombre de joueurs
-  document.addEventListener('click',e=>{if(e.target.closest('.pl-badge'))pick()});
-  const inGame=()=>!homeEl||!homeEl.offsetParent;
-  // le score global ⭐ et le bouton « J'ai fini » suivent le mode (aussi si on change en pleine partie)
+  // badge en jeu (et bouton 👥) : toucher = fenêtre des joueurs
+  function badges(){const p=cur();document.querySelectorAll('.pl-badge').forEach(b=>{b.classList.add('on');b.setAttribute('role','button');b.setAttribute('aria-label','De spelers');
+    if(!p){const s=P(0);b.style.setProperty('--pc',s.c);b.innerHTML=`${face(s)}<span class="pl-mini">👥</span>`;return}
+    b.style.setProperty('--pc',p.c);b.innerHTML=`${face(p)}<span class="pl-n">${esc(p.N)}</span>${stars[p.id]?`<span class="pl-st">⭐${stars[p.id]}</span>`:''}`})}
+  document.addEventListener('click',e=>{if(e.target.closest('.pl-badge'))open()});
   function sync(){const sb=q('#scBox');if(sb&&inGame())sb.style.display=multi()?'none':'';const bf=q('#bFin');if(bf&&inGame())bf.classList.toggle('on',multi())}
-  // sur l'accueil du jeu : rappel du choix, touchable pour changer
-  function home(){if(!homeEl)return;const c=cur();
-    homeEl.innerHTML=multi()?`<button class="pl-hb" id="plHb" aria-label="Aantal spelers veranderen">👥 ${D.n} spelers <span class="pl-fs">${active().map(p=>`<span style="--pc:${p.c}" class="${c&&c.id===p.id?'cur':''}">${p.e}</span>`).join('')}</span></button>`
-      :`<button class="pl-hb" id="plHb" aria-label="Aantal spelers veranderen">🙂 Alleen · 👥</button>`;
-    badges()}
+  // bande « Qui joue ? » des accueils
+  function home(){const bn=q('#plBan');if(bn){const p=cur();bn.innerHTML=p?`<div class="eq-ban" style="--c:${p.c}"><span class="eq-e">${p.e}</span><span class="eq-t">Jouw beurt, ${esc(p.n)}!</span></div>`:''}
+    if(homeEl){const c=cur();
+    homeEl.innerHTML=`<button class="eq-strip" id="eqStrip" aria-label="De spelers"><span class="eq-lab">Wie speelt er?</span>${all().map(p=>`<span class="eq-chip${c&&c.id===p.id?' cur':''}" style="--c:${p.c}"><span class="eq-e">${p.e}</span><span>${esc(multi()||D.pl[0].nm.trim()?p.N:'Alleen')}</span></span>`).join('')}<span class="eq-edit">👥</span></button>`}
+    badges();sync()}
+  // si l'accueil du jeu dépasse l'écran, on le réduit (même méthode que fitHome du Memory)
+  function fit(){const h=q('section#home');if(!h||!h.classList.contains('on')||(document.activeElement&&document.activeElement.tagName==='INPUT'))return;
+    h.style.zoom=1;h.style.height='auto';const bx=h.querySelectorAll('.box');bx.forEach(b=>b.style.flexGrow=0);
+    const need=h.scrollHeight,av=innerHeight,z=need>av+1?av/need:1;bx.forEach(b=>b.style.flexGrow='');h.style.zoom=z;h.style.height=z<1?(av/z)+'px':''}
+  let fr=0;const refit=()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(fit)};
+  addEventListener('resize',refit);addEventListener('orientationchange',()=>setTimeout(fit,300));document.fonts&&document.fonts.ready.then(refit);
+  {const h=q('section#home');if(h)new MutationObserver(refit).observe(h,{childList:true,subtree:true,attributes:true,attributeFilter:['class']})}
+  function mount(el){homeEl=el;el.classList.add('pl-row');el.onclick=e=>{if(e.target.closest('#eqStrip'))open()};home()}
+  // 1) au lancement (accueil commun, après la langue) : combien de joueurs ?
+  function ask(){let done=false;try{done=sessionStorage.getItem('jeux-qui')==='1'}catch(e){}if(done)return;first=true;count()}
+  function count(){const n=D.pl.length,d=q('#eqD');
+    d.innerHTML=`<h2>Wie speelt er?</h2><p>Met hoeveel spelers?</p><div class="eq-nums">${[1,2,3,4,5,6].map(k=>k===1?`<button class="eq-num solo${n===1?' sel':''}" data-n="1"><b>🙂</b><small>Alleen</small></button>`
+      :`<button class="eq-num${n===k?' sel':''}" data-n="${k}" aria-label="${k} spelers"><b>${k}</b><small>spelers</small><span class="eq-fs">${[...Array(k).keys()].map(i=>i<n?P(i).e:ICONS[(D.pl.length+i)%ICONS.length]).join('')}</span></button>`).join('')}</div>`;
+    q('#eqOv').classList.toggle('first',first);q('#eqOv').classList.add('on')}
+  function newPlayer(){const used=D.pl.map(d=>d.e),usedc=D.pl.map(d=>d.c);const e=ICONS.findIndex((_,k)=>!used.includes(k)),c=COLS.findIndex((_,k)=>!usedc.includes(k));
+    D.pl.push({id:nid(),nm:'',e:Math.max(0,e),c:Math.max(0,c),lv:{},th:{}})}
+  function setCount(n){try{sessionStorage.setItem('jeux-qui','1')}catch(e){}if(n<D.pl.length)D.pl=D.pl.slice(0,n);while(D.pl.length<n)newPlayer();D.t=0;save();home();list()}
+  // 2) la fenêtre « Les joueurs », comme dans le Memory : prénom, animal et couleur, ✕ pour retirer, ＋ pour ajouter
+  function list(){const d=q('#eqD'),n=D.pl.length;
+    d.innerHTML=`<h2>👥 De spelers</h2><p>${n>1?'Iedereen speelt om de beurt. ':''}Tik op je dier om het te veranderen en schrijf je naam.</p>
+      <div class="eq-players">${all().map((p,i)=>`<div class="eq-pin" style="--c:${p.c}"><button class="eq-av" data-look="${i}" aria-label="Mijn dier kiezen">${p.e}<em>🎨</em></button><input data-i="${i}" maxlength="12" placeholder="Speler ${i+1}" value="${esc(D.pl[i].nm)}" autocomplete="off" autocapitalize="words" enterkeyhint="done">${n>1?`<button class="eq-x" data-del="${i}" aria-label="Weg doen">✕</button>`:''}</div>`).join('')}
+      ${n<6?`<button class="eq-add" id="eqAdd">＋ Nog een speler</button>`:''}</div>
+      <button class="eq-btn" id="eqOk">${first?"▶ Daar gaan we!":'▶ We spelen verder!'}</button>`;
+    q('#eqOv').classList.toggle('first',first);q('#eqOv').classList.add('on')}
+  function open(){first=false;list()}
+  function close(){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();q('#eqOv').classList.remove('on','first');first=false;save();home();
+    if(api.onChange)api.onChange();if(chg&&multi()&&inGame())announce(cur());chg=false}
+  function del(i){if(D.pl.length<2)return;D.pl.splice(i,1);if(i<D.t)D.t--;else if(i===D.t)chg=true;if(D.t>=D.pl.length)D.t=0;save();list()}
+  const dlg=q('#eqD');
+  dlg.addEventListener('input',e=>{const t=e.target.closest('input[data-i]');if(!t)return;D.pl[+t.dataset.i].nm=t.value.slice(0,12);save()});
+  dlg.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.closest('input')){e.preventDefault();e.target.blur()}});
+  dlg.addEventListener('click',e=>{const t=e.target;let b;
+    if(b=t.closest('[data-n]'))return setCount(+b.dataset.n);
+    if(b=t.closest('[data-del]'))return del(+b.dataset.del);
+    if(b=t.closest('[data-look]'))return look(+b.dataset.look);
+    if(b=t.closest('[data-l]')){D.pl[+b.dataset.i].lv[GAME]=+b.dataset.l;save();b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('sel',x===b));return}
+    if(t.closest('#eqAdd')){if(D.pl.length<6){newPlayer();save();list();const ins=dlg.querySelectorAll('input');ins[ins.length-1].focus()}return}
+    if(t.closest('#eqOk'))close()});
+  // choisir son animal et sa couleur
+  function drawLook(){const p=P(LK);q('#eqL').innerHTML=`<h2><span class="eq-e" style="--c:${p.c}">${p.e}</span>${esc(p.N)}</h2><p>Kies je dier</p>
+    <div class="eq-pick">${ICONS.map((x,k)=>`<button data-e="${k}" class="${k===D.pl[LK].e?'sel':''}" style="--c:${p.c}">${x}</button>`).join('')}</div><p>en je kleur</p>
+    <div class="eq-pick col">${COLS.map((x,k)=>`<button data-c="${k}" class="${k===D.pl[LK].c?'sel':''}" style="background:${x}" aria-label="Kleur ${k+1}"></button>`).join('')}</div>
+    <button class="eq-btn" id="eqLok">Dat ben ik! ✔</button>`}
+  function look(i){LK=i;drawLook();q('#eqLook').classList.add('on')}
+  q('#eqL').addEventListener('click',e=>{let b;if(b=e.target.closest('[data-e]')){D.pl[LK].e=+b.dataset.e;save();drawLook();return}
+    if(b=e.target.closest('[data-c]')){D.pl[LK].c=+b.dataset.c;save();drawLook();return}
+    if(e.target.closest('#eqLok')){q('#eqLook').classList.remove('on');list();home()}});
+  // « À toi, Léa ! » : grande carte, se ferme toute seule ou au toucher
   function reanim(c){c.style.animation='none';void c.offsetWidth;c.style.animation=''}
-  function mount(el){homeEl=el;el.classList.add('pl-row');el.onclick=e=>{if(e.target.closest('#plHb')){e.stopPropagation();pick()}};home();
-    let sk=false;try{sk=sessionStorage.getItem('jeux-langswitch')==='1';sessionStorage.removeItem('jeux-langswitch')}catch(e){} // changement de langue : pas de nouvelle question
-    if(!sk)pick()}
-  // 1) Tout seul ou combien de joueurs ?
-  function pick(){const c=q('#plCard');
-    c.innerHTML=`<button class="pl-back" id="plBack">◀ Terug</button><h2>Speel je alleen?</h2>
-      <button class="pl-solo${D.n===1?' sel':''}" data-n="1">${face({e:'🙂',c:'#fff'})}Alleen</button>
-      <div class="pl-or">of samen: met hoeveel spelers?</div>
-      <div class="pl-nums">${[2,3,4,5,6].map(n=>`<button class="pl-num${D.n===n?' sel':''}" data-n="${n}" aria-label="${n} spelers"><b>${n}</b><small>spelers</small><span class="pl-fs">${P.slice(0,n).map(p=>p.e).join('')}</span></button>`).join('')}</div>`;
-    c.onclick=e=>{if(e.target.closest('#plBack')){q('#plPick').classList.remove('on');return} // retour : on garde le choix d'avant
-      const b=e.target.closest('[data-n]');if(!b)return;choose(+b.dataset.n)};
-    reanim(c);q('#plPick').classList.add('on')}
-  function choose(n){D.n=n;D.t=0;for(const k in stars)delete stars[k];save();home();sync();if(api.onChange)api.onChange();
-    if(n===1){q('#plPick').classList.remove('on');return}
-    // 2) « Chaque joueur joue à son tour »
-    const c=q('#plCard');c.innerHTML=`<button class="pl-back" id="plBack">◀ Terug</button><h2>${n} spelers!</h2><p class="pl-msg">Iedereen speelt om de beurt.<br>Ben je klaar? Dan is de volgende speler aan de beurt!</p>
-      <div class="pl-all">${active().map(p=>`<div>${face(p)}${p.N}</div>`).join('')}</div><button class="pl-go" id="plGo">Daar gaan we ▶</button>`;
-    c.onclick=e=>{if(e.target.closest('#plBack')){pick();return} // retour : on s'est trompé, on rechoisit
-      if(!e.target.closest('#plGo'))return;q('#plPick').classList.remove('on');if(api.onReady)api.onReady();else if(inGame())announce(cur())};reanim(c)}
-  // « À toi, joueur 2 ! » : grande carte, se ferme toute seule ou au toucher
   function announce(p,ms=2000){return new Promise(ok=>{if(!p)return ok();const t=q('#plTurn');t.style.setProperty('--pc',p.c);
     t.querySelector('.pl-big').textContent=p.e;t.querySelector('p').textContent=`Jouw beurt, ${p.n}!`;
     reanim(t.querySelector('.pl-card'));t.classList.add('on');
     if(api.onTurn)api.onTurn(p);let done=false;const end=()=>{if(done)return;done=true;clearTimeout(tm);t.classList.remove('on');t.onclick=null;ok()};
     const tm=setTimeout(end,ms);setTimeout(()=>{if(!done)t.onclick=end},400)})}
+  // choix du joueur dont c'est le tour (thème, niveau…), gardés par jeu ; tout seul : rien ici, le jeu garde ses réglages
+  const gpref=(k,def)=>{if(!multi())return def;cur();const v=(D.pl[D.t][k]||{})[GAME];return v===undefined?def:v};
+  const spref=(k,v)=>{if(!multi())return false;cur();const d=D.pl[D.t];(d[k]=d[k]&&typeof d[k]==='object'?d[k]:{})[GAME]=v;save();return true};
   return Object.assign(api,{
-    mount,active,multi,cur,peek,announce,badges,home,pick,
-    start(){D.t=0;for(const k in stars)delete stars[k];save();badges();home()},
+    mount,open,ask,all,multi,cur,peek,announce,badges,home,get:gpref,set:spref,
+    // niveau du joueur en cours (à plusieurs), sinon celui de l'accueil
+    start(){D.t=0;for(const k in stars)delete stars[k];save();home()},
     star(){const p=cur();if(!p)return;stars[p.id]=(stars[p.id]||0)+1;badges();document.querySelectorAll('.pl-badge').forEach(b=>{b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')})},
-    advance(){if(multi())D.t=(D.t+1)%D.n;save();badges();home();return cur()},
-    // bouton de fin : « 🐸 À toi, joueur 2 ! ▶ » à plusieurs, sinon « Encore ▶ »
+    advance(){if(multi())D.t=(D.t+1)%D.pl.length;save();home();return cur()},
+    // bouton de fin : « 🐸 À toi, Tom ! ▶ » à plusieurs, sinon « Encore ▶ »
     nextBtn(b){if(!multi())return;const p=peek();b.textContent=`${p.e} Jouw beurt, ${p.n}! ▶`},
     bravo(){const p=cur();return p?`Goed zo, ${p.n}!`:'Goed zo!'}
   });
@@ -441,16 +551,16 @@ $('#nm').onclick=sayName;
 
 /* ---------- Accueil ---------- */
 function renderHome(){
-  $('#themes').innerHTML=THEMES.map(([k,p,l])=>`<button class="opt ${S.theme===k?'sel':''}" data-th="${k}"><span class="pic">${p}</span><span>${l}</span></button>`).join('');
-  $('#levels').innerHTML=LEVELS.map((n,i)=>`<button class="opt ${S.level===i?'sel':''}" data-lv="${i}"><span class="stars">${'★'.repeat(i+1)}<i>${'★'.repeat(3-i)}</i></span><span class="pic">${n}</span><span class="nb">stukjes</span></button>`).join('');
+  $('#themes').innerHTML=THEMES.map(([k,p,l])=>`<button class="opt ${TH()===k?'sel':''}" data-th="${k}"><span class="pic">${p}</span><span>${l}</span></button>`).join('');
+  $('#levels').innerHTML=LEVELS.map((n,i)=>`<button class="opt ${LVH()===i?'sel':''}" data-lv="${i}"><span class="stars">${'★'.repeat(i+1)}<i>${'★'.repeat(3-i)}</i></span><span class="pic">${n}</span><span class="nb">stukjes</span></button>`).join('');
   $('#snd').textContent=S.sound?'🔊 Geluid: aan':'🔇 Geluid: uit';
   $('#bSnd').textContent=S.sound?'🔊':'🔇';
 }
-$('#themes').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;S.theme=b.dataset.th;save();sfx.pick();renderHome()};
-$('#levels').onclick=e=>{const b=e.target.closest('[data-lv]');if(!b)return;S.level=+b.dataset.lv;save();sfx.pick();renderHome()};
+$('#themes').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;if(!PL.set('th',b.dataset.th)){S.theme=b.dataset.th;save()}sfx.pick();renderHome()};
+$('#levels').onclick=e=>{const b=e.target.closest('[data-lv]');if(!b)return;if(!PL.set('lv',+b.dataset.lv)){S.level=+b.dataset.lv;save()}sfx.pick();renderHome()};
 $('#snd').onclick=$('#bSnd').onclick=()=>{S.sound=!S.sound;if(!S.sound&&TTS)speechSynthesis.cancel();save();ac();renderHome();sfx.pick()};
-$('#play').onclick=async()=>{ac();if(TTS)try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}PL.start();$('#scBox').style.display=PL.multi()?'none':'';show('game');G.score=0;$('#sc').textContent=0;
-  if(PL.multi()){stage.innerHTML='';await PL.announce(PL.cur(),2400)}nextObject()};
+$('#play').onclick=async()=>{ac();if(TTS)try{speechSynthesis.speak(new SpeechSynthesisUtterance(''))}catch(e){}$('#scBox').style.display=PL.multi()?'none':'';show('game');G.score=0;$('#sc').textContent=0;
+  nextObject()};
 $('#bHome').onclick=()=>$('#ovQuit').classList.add('on');
 $('#qNo').onclick=()=>$('#ovQuit').classList.remove('on');
 $('#qYes').onclick=()=>{$('#ovQuit').classList.remove('on');stopGame();show('home')};
@@ -529,17 +639,18 @@ function geom(){const W=stage.clientWidth,H=stage.clientHeight,land=W>H*1.05,pad
   else{T=Math.min(W,H*.56)-2*pad;zx=(W-T)/2;zy=pad;tray={x:0,y:T+2*pad+12,w:W,h:H-T-2*pad-12}}
   return {W,H,T,zx,zy,tray,pad}}
 async function nextObject(){
+  G.lv=LVH();G.th=TH(); // à plusieurs : les choix du joueur dont c'est le tour
   const run=++G.run;G.busy=true;G.won=false;G.hinting=false;stage.innerHTML='';G.P=[];
   // chaque objet du thème passe une fois avant qu'un objet revienne (mémorisé entre les parties)
-  const th=THEMES.find(t=>t[0]===S.theme)||THEMES[0];S.q=S.q||{};let q=(S.q[th[0]]||[]).filter(x=>th[3].includes(x));
+  const th=THEMES.find(t=>t[0]===G.th)||THEMES[0];S.q=S.q||{};let q=(S.q[th[0]]||[]).filter(x=>th[3].includes(x));
   if(!q.length){q=[...th[3]];for(let i=q.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[q[i],q[j]]=[q[j],q[i]]}if(q[0]===S.lastObj)q.push(q.shift())}
-  const key=q.shift();S.q[th[0]]=q;S.lastObj=key;save();const n=LEVELS[S.level]||3;
+  const key=q.shift();S.q[th[0]]=q;S.lastObj=key;save();const n=LEVELS[LV()]||3;
   const g=geom();const R=Math.round(Math.min(1100,Math.max(600,g.T*Math.min(2,devicePixelRatio||1))));
   const o=await breakObject(key,n,R);if(run!==G.run)return;
   G.obj={key,...o};$('#nm').textContent=OBJ[key][0];$('#nm').classList.remove('on');
   const zone=document.createElement('div');zone.className='zone';stage.append(zone);
   const tray=document.createElement('div');tray.className='tray';stage.append(tray);
-  const gh=S.level<2?o.ghost:o.sil;gh.className='ghost'+(S.level<2?'':' sil');stage.append(gh);
+  const gh=LV()<2?o.ghost:o.sil;gh.className='ghost'+(LV()<2?'':' sil');stage.append(gh);
   const full=o.full;full.className='full';stage.append(full);
   const ck=o.crack;ck.className='full';ck.style.opacity=0;stage.append(ck);
   G.P=o.pieces.map(p=>{p.c.className='piece';p.c.style.display='none';stage.append(p.c);return Object.assign(p,{x:0,y:0,s:1,placed:false})});
@@ -598,7 +709,7 @@ stage.addEventListener('pointerdown',e=>{if(G.busy||D)return;const r=stage.getBo
 stage.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;const r=stage.getBoundingClientRect();
   const p=D.p;p.x=Math.max(-p.w*G.k/2,Math.min(stage.clientWidth-p.w*G.k/2,e.clientX-r.left-D.lx));p.y=Math.max(-p.h*G.k/2,Math.min(stage.clientHeight-p.h*G.k/2,e.clientY-r.top-D.ly));setStyle(p)});
 function up(e){if(!D||e.pointerId!==D.id)return;const p=D.p;D=null;p.c.classList.remove('drag');
-  const tol=G.T*[.15,.12,.1,.09][S.level];
+  const tol=G.T*[.15,.12,.1,.09][LV()];
   if(Math.hypot(p.x-p.hx,p.y-p.hy)<tol){p.placed=true;p.zp=2+G.P.filter(q=>q.placed).length;p.x=p.hx;p.y=p.hy;p.c.classList.add('placed');p.c.style.transition='transform .18s ease-out';setStyle(p);sfx.snap();
     setTimeout(()=>p.c.style.transition='',200);if(G.P.every(q=>q.placed))win()}
   else sfx.drop()}
@@ -621,12 +732,16 @@ async function win(){const run=G.run;G.busy=true;G.won=true;await sleep(250);if(
   stage.querySelector('.ghost').style.opacity=0;sfx.win();confetti();G.score++;$('#sc').textContent=G.score;const b=$('#sc');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');
   const [nm,fem]=OBJ[G.obj.key];PL.star();const msg=`${PL.bravo()} ${nm} ${fem===2?'zijn weer heel':'is weer heel'}`;setTimeout(()=>{if(run===G.run)say(msg)},700);const bub=document.createElement('div');bub.className='bubble';bub.textContent=msg+' 🎉';stage.append(bub);
   const nx=document.createElement('button');nx.className='next';nx.textContent='Nog eens ▶';PL.nextBtn(nx);
-  nx.onclick=async()=>{if(nx.disabled)return;nx.disabled=true;if(PL.multi()){PL.advance();await PL.announce(PL.cur(),2400)}G.won=false;nextObject()};stage.append(nx);placeWin()}
-function placeWin(){const nx=stage.querySelector('.next');if(!nx)return;const g=geom();nx.style.left=g.tray.x+g.tray.w/2+'px';nx.style.top=g.tray.y+g.tray.h/2+'px';nx.style.translate='-50% -50%';
+  nx.onclick=()=>{if(nx.disabled)return;nx.disabled=true;G.won=false;if(PL.multi())PL.advance();stopGame();renderHome();show('home');if(PL.multi())PL.announce(PL.cur())};/* retour au choix des images et des pièces */stage.append(nx);placeWin()}
+function placeWin(){const nx=stage.querySelector('.next');if(!nx)return;const g=geom();nx.style.left=g.tray.x+g.tray.w/2+'px';nx.style.top=g.tray.y+g.tray.h/2+'px';nx.style.translate='-50% -50%';{const h=nx.offsetWidth/2,sl=stage.getBoundingClientRect().left,W=innerWidth,c=parseFloat(nx.style.left);nx.style.left=Math.max(8+h-sl,Math.min(W-8-h-sl,c))+'px'}
   const f=G.obj.full;f.style.width=f.style.height=g.T+'px';f.style.left=g.zx+'px';f.style.top=g.zy+'px'}
 function confetti(){const C=['#ff6b6b','#ffd23f','#5ec8f2','#7ed957','#c77dff','#ff922b'];for(let i=0;i<60;i++){const s=document.createElement('i');s.className='conf';
   s.style.left=Math.random()*100+'vw';s.style.background=C[i%C.length];s.style.animationDuration=1.8+Math.random()*1.8+'s';s.style.animationDelay=Math.random()*.6+'s';document.body.append(s);setTimeout(()=>s.remove(),4200)}}
 
+/* à plusieurs : chacun joue à son niveau (choisi avec son prénom), la case « Combien » de l'accueil est cachée */
+const TH=()=>PL.get('th',S.theme),LVH=()=>PL.get('lv',S.level); // choix affichés à l'accueil (du joueur dont c'est le tour)
+const LV=()=>G.lv??S.level; // niveau de la partie en cours (fixé au début de chaque puzzle/objet)
+PL.onChange=()=>renderHome();
 renderHome();
 /* plusieurs joueurs : chacun son tour, un objet chacun ; la voix annonce « À toi, Léa ! » */
 PL.mount($('#plHome'));PL.onTurn=p=>{sfx.win();setTimeout(()=>say(`Jouw beurt, ${p.n}!`),300)};

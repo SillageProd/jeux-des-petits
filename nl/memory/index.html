@@ -201,7 +201,14 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let S={players:[''],looks:[],theme:'animaux',level:0,sound:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('memo-kids')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('memo-kids',JSON.stringify(S))}catch(e){}};
+/* joueurs communs à tous les jeux ('jeux-equipe', voir outils/joueurs.html) : même liste, mêmes prénoms, animaux et couleurs */
+let EQ=null;try{EQ=JSON.parse(localStorage.getItem('jeux-equipe')||'null')}catch(e){}
+if(EQ&&Array.isArray(EQ.pl)&&EQ.pl.length){S.players=EQ.pl.slice(0,6).map(p=>String(p.nm||''));S.looks=EQ.pl.slice(0,6).map(p=>({e:p.e,c:p.c}));S.ids=EQ.pl.slice(0,6).map(p=>p.id)}
+const save=()=>{try{S.ids=S.ids||[];const old={};((EQ&&EQ.pl)||[]).forEach(p=>old[p.id]=p);
+  const pl=S.players.map((n,i)=>{const id=S.ids[i]||(S.ids[i]='p'+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5));const l=(S.looks||[])[i]||{};
+    return{...(old[id]||{}),id,nm:String(n||'').slice(0,12),e:l.e??i%ICONS.length,c:l.c??i%COLS.length}}); // garde les choix des autres jeux (niveaux, thèmes)
+  S.ids.length=pl.length;EQ={pl,t:Math.min((EQ&&EQ.t)||0,pl.length-1)};
+  localStorage.setItem('memo-kids',JSON.stringify(S));localStorage.setItem('jeux-equipe',JSON.stringify(EQ))}catch(e){}};
 const pname=i=>(S.players[i]||'').trim()||('Speler '+(i+1));
 
 /* ---------- Sons doux + voix ---------- */
@@ -226,7 +233,7 @@ const plistHTML=()=>S.players.map((n,i)=>`<div class="pin" style="--c:${look(i)[
 function renderPlayers(){$('#plist').innerHTML=plistHTML();$('#plist2').innerHTML=plistHTML()}
 function fixLooks(){S.looks=S.looks||[];for(let k=0;k<S.players.length;k++)if(!S.looks[k]){const [e,c]=look(k);S.looks[k]={e:ICONS.indexOf(e),c:COLS.indexOf(c)}}}
 function editPlayers(f){fixLooks();f();save();if(G){renderTop()}}
-function delPlayer(k){editPlayers(()=>{S.players.splice(k,1);(S.looks||[]).splice(k,1);
+function delPlayer(k){editPlayers(()=>{S.players.splice(k,1);(S.looks||[]).splice(k,1);(S.ids||[]).splice(k,1);
   if(G){G.scores.splice(k,1);G.n--;G.cards.forEach(c=>{if(c.by>k)c.by--});
     if(G.first!==null&&k===G.p){const f=G.first;G.cards[f].up=false;$(`[data-c="${f}"]`).classList.remove('up');G.first=null}
     if(k<G.p)G.p--;else if(G.p>=G.n)G.p=0;G.newTurn=true}})}
@@ -266,8 +273,8 @@ $('#snd').addEventListener('click',togSnd);$('#snd2').addEventListener('click',t
 let G=null;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 function pickValues(theme,n){
-  const take=(k,c)=>{const a=shuffle(POOL[k].slice()).slice(0,c).map(v=>({k,v,c:0}));
-    if(k==='chiffres'&&c>a.length)a.push(...shuffle(POOL[k].slice()).slice(0,c-a.length).map(v=>({k,v,c:1})));return a};
+  const take=(k,c)=>{const a=shuffle(POOL[k].slice()).slice(0,c).map(v=>({k,v}));
+    if(k==='chiffres'&&c>a.length)a.push(...shuffle(POOL[k].slice()).slice(0,c-a.length).map(v=>({k,v})));return a}; // plus de 11 paires : un chiffre peut revenir 4 fois, toutes ses cartes vont ensemble
   if(theme!=='melange')return take(theme,n);
   const per=Math.ceil(n/3);
   return shuffle([...take('animaux',per),...take('objets',per),...take('chiffres',per)]).slice(0,n);
@@ -279,7 +286,7 @@ function start(){
   ac();
   const pairs=LEVELS[S.level]/2;
   const vals=pickValues(S.theme,pairs);
-  G={cards:shuffle([...vals,...vals].map(o=>({...o,id:o.k+o.v+'-'+o.c,up:false,ok:false,by:-1}))),first:null,lock:false,p:firstPlayer(),
+  G={cards:shuffle([...vals,...vals].map(o=>({...o,id:o.k+o.v,up:false,ok:false,by:-1}))),first:null,lock:false,p:firstPlayer(),
      n:S.players.length,scores:S.players.map(()=>0),tries:0,found:0,total:pairs,
      back:THEMES.find(t=>t[0]===S.theme)[3]};
   $('#home').classList.remove('on');$('#game').classList.add('on');
@@ -295,7 +302,7 @@ function fitHome(){const h=$('#home');if(!h.classList.contains('on')||(document.
 addEventListener('resize',fitHome);addEventListener('orientationchange',()=>setTimeout(fitHome,300));document.fonts&&document.fonts.ready.then(fitHome);
 function face(c){
   if(c.k!=='chiffres')return `<span class="em">${c.v}</span>`;
-  const col=NUMC[(c.v+c.c*4)%NUMC.length];
+  const col=NUMC[c.v%NUMC.length];
   return `<span class="num" style="color:${col}">${c.v}</span><span class="dots" style="color:${col}">${dom(c.v)}</span>`;
 }
 function renderGrid(){
@@ -375,7 +382,7 @@ function end(){
     const title=winners.length>1?'Gelijkspel!':'Goed zo, '+esc(pname(winners[0]))+'!';
     html=`<div class="big">🏆</div><h2>${title}</h2><div class="rank">${rows}</div>`;
   }
-  $('#endD').innerHTML=html+`<div class="row"><button class="btn" id="again">↻ Opnieuw</button><button class="btn alt" id="menu">🏠 Menu</button></div>`;
+  $('#endD').innerHTML=html+`<div class="row"><button class="btn" id="again">↻ Opnieuw</button><button class="btn alt" id="menu">🃏 Andere kaartjes</button></div>`;
   $('#ovEnd').classList.add('on');
 }
 $('#ovEnd').addEventListener('click',e=>{if(e.target.id==='again'){$('#ovEnd').classList.remove('on');start()}else if(e.target.id==='menu'){$('#ovEnd').classList.remove('on');home()}});

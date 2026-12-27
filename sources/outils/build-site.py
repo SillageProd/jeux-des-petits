@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw
 P=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 GIT=os.path.basename(P[:-1])=='sources'; D=os.path.dirname(P[:-1])+'/' if GIT else P+'site/'   # dépôt GitHub : les sources sont dans sources/
 JEUX=['memory','objet-casse','coloriage','puzzle']
+APPVER=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'VERSION')).read().strip()   # à augmenter à chaque nouvelle version (semver)
 VERSION=time.strftime('%Y%m%d-%H%M%S')   # change à chaque construction -> l'iPad se met à jour
 FONT=base64.b64encode(open(P+'memory/outils/fredoka.woff2','rb').read()).decode()
 GF=re.compile(r'<link rel="preconnect" href="https://fonts.googleapis.com">\s*<link href="https://fonts.googleapis.com/css2\?family=Fredoka[^>]*>')
@@ -54,6 +55,8 @@ def page(src,rel,back,lang='fr',href='',main=False,nom=None):
     if main:   # redirection immédiate si l'autre langue a été choisie
         s=s.replace('</head>',"<script>try{if(localStorage.getItem('jeux-langue')==='%s')location.replace('%s')}catch(e){}</script>\n</head>" % (other.lower(),href),1)
         s=s.replace('<main>','<main><button class="langb langfix" aria-label="Langue / Taal">%s</button>' % other,1)
+        # numéro de version (gestion sémantique majeure.mineure.correctif, source unique : outils/VERSION)
+        s=s.replace('</main>','<p class="appver" style="margin:0;font-size:14px;color:#2b2350;opacity:.6">%s %s</p></main>' % ('Version' if lang=='fr' else 'Versie',APPVER),1)
     if back:
         m=re.search(r'<section class="scr on" id="home">',s); assert m,src
         s=s[:m.end()]+BACK+'<button class="langb langhome" aria-label="Langue / Taal">%s</button>' % other+s[m.end():]

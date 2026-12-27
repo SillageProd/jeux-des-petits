@@ -2,7 +2,7 @@
 # Usage : python3 outils/joueurs-inject.py  (à relancer après toute modification de joueurs.html)
 import re,os
 P=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
-JEUX=['objet-casse','coloriage','puzzle']   # pas le Memory, qui a déjà ses joueurs
+JEUX=['accueil','objet-casse','coloriage','puzzle']   # le Memory garde son code mais lit la même liste ('jeux-equipe')
 mod=open(P+'outils/joueurs.html').read().strip()
 for j in JEUX:
     f=P+j+'/index.html';s=open(f).read()
