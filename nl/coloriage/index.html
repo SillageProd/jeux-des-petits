@@ -588,6 +588,9 @@ const cP=$('#cPaint'),cI=$('#cInk');cP.width=cP.height=cI.width=cI.height=N;
 const xP=cP.getContext('2d',{willReadFrequently:true}),xI=cI.getContext('2d');
 const G={key:null,A:null,img:null,px:null,run:0,anim:null,dirty:false};
 const packed=hex=>{const n=parseInt(hex.slice(1),16);return((255<<24)|((n&255)<<16)|(n&0xff00)|(n>>16))>>>0};
+/* la gomme (blanc) ne sert que le temps d'un dessin : un nouveau dessin commence toujours avec une vraie couleur, sinon le doigt ne laisse aucune trace */
+const isGomme=i=>!COLS[i]||COLS[i][1]==='#ffffff';
+function dropGomme(){if(!isGomme(S.col))return;S.col=isGomme(S.last)?0:S.last;save();renderPal()}
 const curCol=()=>COLS[S.col][1]==='#ffffff'?0:packed(COLS[S.col][1]);
 
 function show(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));if(id==='game')fit()}
@@ -600,13 +603,13 @@ function renderHome(){
 $('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;ac();S.theme=b.dataset.t;save();sfx.pick();renderHome()};
 $('#gal').onclick=e=>{const b=e.target.closest('.th');if(!b)return;ac();sfx.pick();open(b.dataset.k)};
 $('#snd').onclick=$('#bSnd').onclick=()=>{S.sound=!S.sound;save();ac();renderHome();sfx.pick()};
-$('#bNew').onclick=()=>{finishAnim();flush();G.key=null;renderHome();show('home')};
+$('#bNew').onclick=()=>{if(G.fin)return;/* « Bravo ! » en cours : retour automatique */if(P)G.dirty=true;P=W=null;finishAnim();flush();G.key=null;renderHome();show('home')};
 $('#bReset').onclick=()=>{if(G.px)$('#ovReset').classList.add('on')};
 $('#rNo').onclick=()=>$('#ovReset').classList.remove('on');
-$('#rYes').onclick=()=>{$('#ovReset').classList.remove('on');finishAnim();G.px.fill(0);xP.putImageData(G.img,0,0);sfx.wipe();clearTimeout(G.st);try{localStorage.removeItem(KEY(G.key))}catch(e){}};
+$('#rYes').onclick=()=>{$('#ovReset').classList.remove('on');finishAnim();G.px.fill(0);xP.putImageData(G.img,0,0);dropGomme();sfx.wipe();clearTimeout(G.st);try{localStorage.removeItem(KEY(G.key))}catch(e){}};
 
 function renderPal(){$('#pal').innerHTML=COLS.map(([n,c],i)=>`<button class="sw${c==='#ffffff'?' white':''}${i===S.col?' sel':''}" style="--c:${c}" data-i="${i}" role="radio" aria-checked="${i===S.col}" aria-label="${n}"></button>`).join('')}
-$('#pal').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;ac();S.col=+b.dataset.i;save();renderPal();sfx.pick()};
+$('#pal').onclick=e=>{const b=e.target.closest('.sw');if(!b)return;ac();S.col=+b.dataset.i;if(!isGomme(S.col))S.last=S.col;save();renderPal();sfx.pick()};
 
 function fit(){
   const g=$('#game');if(!g.classList.contains('on'))return;
@@ -619,7 +622,7 @@ function fit(){
 addEventListener('resize',fit);
 
 async function open(key){
-  const run=++G.run;G.key=key;G.px=null;$('#bFin').classList.toggle('on',PL.multi());$('#nm').textContent=OBJ[key][0];renderPal();show('game');
+  const run=++G.run;G.key=key;G.px=null;P=W=null;dropGomme();$('#bFin').classList.toggle('on',PL.multi());$('#nm').textContent=OBJ[key][0];renderPal();show('game');
   $('#wait').style.display='grid';xP.clearRect(0,0,N,N);xI.clearRect(0,0,N,N);
   await new Promise(r=>setTimeout(r,30));
   const A=await analyse(key);if(run!==G.run)return;
@@ -629,6 +632,7 @@ async function open(key){
   G.A=A;G.img=xP.getImageData(0,0,N,N);G.px=new Uint32Array(G.img.data.buffer);
   for(let i=0;i<NN;i++)if(A.lab[i]<=0)G.px[i]=0; // rien en dehors des zones
   xP.putImageData(G.img,0,0);$('#wait').style.display='none';
+  if(W){const w=W;W=null;begin(w)} // doigt déjà posé pendant le chargement : il commence à colorier tout de suite
 }
 function flush(){if(G.dirty){clearTimeout(G.st);doSave()}}
 function queueSave(){G.dirty=true;clearTimeout(G.st);G.st=setTimeout(doSave,600)}
@@ -649,15 +653,18 @@ function stamp(z,x,y,c,b){const A=G.A,x0=Math.max(0,(x-R)|0),x1=Math.min(N-1,(x+
   if(x0<b[0])b[0]=x0;if(y0<b[1])b[1]=y0;if(x1>b[2])b[2]=x1;if(y1>b[3])b[3]=y1}
 function line(z,ax,ay,bx,by,c){const b=[N,N,0,0],d=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(d/(R/3)));for(let k=1;k<=n;k++)stamp(z,ax+(bx-ax)*k/n,ay+(by-ay)*k/n,c,b);if(b[2]>=b[0])putBox(b)}
 
-const paper=$('#paper');let P=null;
+const paper=$('#paper');let P=null,W=null; // P = trait en cours, W = doigt posé avant que le dessin soit prêt
 const pt=e=>{const r=cI.getBoundingClientRect();return[(e.clientX-r.left)*N/r.width,(e.clientY-r.top)*N/r.height,r.width]};
-paper.addEventListener('pointerdown',e=>{if(P||!G.px||G.fin)return;e.preventDefault();ac();const[x,y,w]=pt(e);const z=zoneAt(x,y);
+function begin(e){const[x,y]=pt(e),z=zoneAt(x,y);
   if(!z){sfx.no();return}
-  finishAnim();const c=curCol();sfx.brush();line(z,x,y,x,y,c);
-  P={id:e.pointerId,z,x,y};try{paper.setPointerCapture(e.pointerId)}catch(_){}});
-paper.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const[x,y]=pt(e);
+  finishAnim();const c=curCol();sfx.brush();line(z,x,y,x,y,c);P={id:e.pointerId,z,x,y}}
+paper.addEventListener('pointerdown',e=>{
+  if(e.isPrimary&&P){P=null;queueSave()} // premier doigt posé : un trait encore « en cours » a perdu sa fin (iOS), on ne reste pas bloqué
+  if(P||G.fin||!G.key)return;e.preventDefault();ac();try{paper.setPointerCapture(e.pointerId)}catch(_){}
+  if(G.px)begin(e);else if(!W||e.isPrimary)W={pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY}});
+paper.addEventListener('pointermove',e=>{if(W&&e.pointerId===W.pointerId){W.clientX=e.clientX;W.clientY=e.clientY;return}if(!P||e.pointerId!==P.id)return;const[x,y]=pt(e);
   line(P.z,P.x,P.y,x,y,curCol());P.x=x;P.y=y});
-const up=e=>{if(!P||e.pointerId!==P.id)return;P=null;queueSave()};
+const up=e=>{if(W&&e.pointerId===W.pointerId)W=null;if(!P||e.pointerId!==P.id)return;P=null;queueSave()};
 paper.addEventListener('pointerup',up);paper.addEventListener('pointercancel',up);
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 

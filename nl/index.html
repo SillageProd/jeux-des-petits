@@ -44,7 +44,7 @@ h1{margin:clamp(4px,2dvh,20px) 0 0;font-size:clamp(34px,min(8vw,8dvh),66px);line
   <h1>Spelletjes voor kleintjes</h1>
   <div id="plHome"></div>
   <nav class="grid" id="grid"></nav>
-<p class="appver" style="margin:0;font-size:14px;color:#2b2350;opacity:.6">Versie 1.1.3</p></main>
+<p class="appver" style="margin:0;font-size:14px;color:#2b2350;opacity:.6">Versie 1.1.5</p></main>
 <!--JOUEURS:debut (module commun « joueurs », source : outils/joueurs.html, injecté par outils/joueurs-inject.py dans l'accueil, Colorie, Puzzle et Recolle ; le Memory lit et écrit la même liste) -->
 <style>
 /* Joueurs, comme dans le Memory : une seule liste pour tous les jeux (prénom, animal, couleur, niveau par jeu).
@@ -290,12 +290,12 @@ const PL=(()=>{
 <!--JOUEURS:fin-->
 <script>
 const S='stroke="#2b2350" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
-/* Liste des jeux : [titre, dossier, couleur, dessin SVG 100x100]. Ajouter un jeu = ajouter une ligne. */
+/* Liste des jeux : [titre, dossier, couleur, dessin SVG 100x100, contours compris : ce qui dépasse est coupé]. Ajouter un jeu = ajouter une ligne. */
 const JEUX=[
   ['Memory','memory/index.html','#ff6b6b',`<g transform="rotate(-10 34 52)"><rect x="10" y="20" width="44" height="60" rx="9" fill="#fff" ${S}/><g fill="#ff922b"><circle cx="22" cy="34" r="5"/><circle cx="42" cy="34" r="5"/><circle cx="32" cy="50" r="5"/><circle cx="22" cy="66" r="5"/><circle cx="42" cy="66" r="5"/></g></g><g transform="rotate(10 66 52)"><rect x="46" y="20" width="44" height="60" rx="9" fill="#ff6b6b" ${S}/><circle cx="68" cy="50" r="10" fill="#fff"/></g>`],
-  ['Maak het weer heel','objet-casse/index.html','#5ec8f2',`<path d="M32 14h36v10q-3 8 8 22q26 34 6 62H18q-20-28 6-62q11-14 8-22z" transform="translate(0 -12)" fill="#ffd23f" ${S}/><path d="M52 2l-8 22 12 12-10 20 8 22 -6 14" fill="none" stroke="#2b2350" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 70l14 6-6 14z" fill="#ffd23f" ${S}/>`],
-  ['Kleuren!','coloriage/index.html','#9b5de5',`<path d="M10 84q2-40 34-46q30-4 34 22q2 22-26 26q-14 2-14 10t-14 6q-12-2-14-18z" fill="#fff" ${S}/><circle cx="34" cy="56" r="7" fill="#ff3b3b"/><circle cx="54" cy="52" r="7" fill="#ffd23f"/><circle cx="64" cy="68" r="7" fill="#2f6fdf"/><circle cx="26" cy="74" r="6" fill="#2fa84f"/><g transform="rotate(40 74 40)"><rect x="66" y="2" width="16" height="56" rx="3" fill="#9b5de5" ${S}/><path d="M66 58h16l-8 16z" fill="#ffe8b0" ${S}/></g>`],
-  ['Puzzel','puzzle/index.html','#2fbf71',`<path d="M14 14h28q-6-12 8-12t8 12h28v28q12-6 12 8t-12 8v28H58q6 12-8 12t-8-12H14V58q-12 6-12-8t12-8z" fill="#2fbf71" ${S}/><circle cx="38" cy="44" r="5" fill="#2b2350"/><circle cx="62" cy="44" r="5" fill="#2b2350"/><path d="M38 62q12 10 24 0" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/>`],
+  ['Maak het weer heel','objet-casse/index.html','#5ec8f2',`<g transform="translate(50 50) scale(0.95) translate(-50.7 -49)"><path d="M32 14h36v10q-3 8 8 22q26 34 6 62H18q-20-28 6-62q11-14 8-22z" transform="translate(0 -12)" fill="#ffd23f" ${S}/><path d="M52 2l-8 22 12 12-10 20 8 22 -6 14" fill="none" stroke="#2b2350" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 70l14 6-6 14z" fill="#ffd23f" ${S}/></g>`],
+  ['Kleuren!','coloriage/index.html','#9b5de5',`<g transform="translate(50 50) scale(0.93) translate(-56.65 -54.65)"><path d="M10 84q2-40 34-46q30-4 34 22q2 22-26 26q-14 2-14 10t-14 6q-12-2-14-18z" fill="#fff" ${S}/><circle cx="34" cy="56" r="7" fill="#ff3b3b"/><circle cx="54" cy="52" r="7" fill="#ffd23f"/><circle cx="64" cy="68" r="7" fill="#2f6fdf"/><circle cx="26" cy="74" r="6" fill="#2fa84f"/><g transform="rotate(40 74 40)"><rect x="66" y="2" width="16" height="56" rx="3" fill="#9b5de5" ${S}/><path d="M66 58h16l-8 16z" fill="#ffe8b0" ${S}/></g></g>`],
+  ['Puzzel','puzzle/index.html','#2fbf71',`<g transform="translate(50 50) scale(0.95) translate(-50 -50)"><path d="M14 14h28q-6-12 8-12t8 12h28v28q12-6 12 8t-12 8v28H58q6 12-8 12t-8-12H14V58q-12 6-12-8t12-8z" fill="#2fbf71" ${S}/><circle cx="38" cy="44" r="5" fill="#2b2350"/><circle cx="62" cy="44" r="5" fill="#2b2350"/><path d="M38 62q12 10 24 0" fill="none" stroke="#2b2350" stroke-width="5" stroke-linecap="round"/></g>`],
 ];
 document.getElementById('grid').innerHTML=JEUX.map(([t,href,c,svg])=>`<a class="jeu" href="${href}" style="--c:${c}"><svg viewBox="0 0 100 100" aria-hidden="true">${svg}</svg><b>${t}</b><span class="go">Spelen ▶</span></a>`).join('');
 /* joueurs : choisis au lancement (après la langue), communs à tous les jeux */
